@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ireul.eva-deck",
+  "name": "EVA-NERV IREUL Backdrop",
+  "version": "4.1.0",
+  "author": "romancircus",
+  "description": "Theme-gated Episode 13 MAGI command-deck backdrop with zero-noise real telemetry and rolling 2-minute CPU/memory history. Hidden and idle on all other themes.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

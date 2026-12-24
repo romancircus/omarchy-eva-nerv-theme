@@ -1,0 +1,122 @@
+# EVA-NERV v4.1 (IREUL) — Omarchy shell surface tokens.
+# Opaque void black deck, unmistakably MAGI Amber top bar, sharp crimson active alerts.
+
+[bar]
+background       = "#000000"
+background-alpha = 1.0
+text             = "#ff8c00"
+active           = "#ff1a00"
+scale-with-font  = true
+size-horizontal  = 28
+size-vertical    = 30
+
+[hyprland]
+active-border            = "rgba(ff8c00ff)"
+active-border-foreground = "#ff8c00"
+
+[controls]
+normal-color        = "#ff8c00"
+normal-fill-alpha   = 0.07
+normal-border       = "#ff8c00"
+normal-border-width = 1
+normal-border-alpha = 0.42
+
+hover-cursor-color        = "#ffead6"
+hover-cursor-fill-alpha   = 0.14
+hover-cursor-border       = "#ff8c00"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.85
+
+focus-color        = "#ff8c00"
+focus-fill-alpha   = 0.16
+focus-border       = "#ff8c00"
+focus-border-width = 2
+focus-border-alpha = 1.0
+
+selected-color        = "#fff6ec"
+selected-fill-alpha   = 0.24
+selected-border       = "#ff1a00"
+selected-border-width = 1
+selected-border-alpha = 0.95
+
+pressed-fill-alpha   = 0.28
+selection-fill-alpha = 0.40
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+
+[font]
+base-size = 12
+
+[popups]
+background       = "#000000"
+background-alpha = 1.0
+text             = "#ffead6"
+border           = "#ff8c00"
+border-alpha     = 1.0
+border-width     = 2
+
+[tooltip]
+background       = "#050505"
+background-alpha = 0.98
+text             = "#ffead6"
+border           = "#ff8c00"
+border-alpha     = 0.95
+
+[notifications]
+background       = "#050505"
+background-alpha = 1.0
+text             = "#ffead6"
+border           = "#ff1a00"
+border-alpha     = 1.0
+border-width     = 2
+countdown        = "#ff8c00"
+
+[launcher]
+background                = "#000000"
+background-alpha          = 0.98
+text                      = "#ffead6"
+border                    = "#ff8c00"
+border-alpha              = 1.0
+scrim                     = "#040203"
+scrim-alpha               = 0.78
+selected-background       = "#4d2200"
+selected-background-alpha = 1.0
+selected-text             = "#fff6ec"
+selected-border           = "#ff1a00"
+selected-border-alpha     = 0.95
+
+[menu]
+background                = "#000000"
+background-alpha          = 1.0
+text                      = "#ffead6"
+border                    = "#ff8c00"
+border-alpha              = 1.0
+scrim                     = "#040203"
+scrim-alpha               = 0.78
+selected-background       = "#4d2200"
+selected-background-alpha = 1.0
+selected-text             = "#fff6ec"
+selected-border           = "#ff1a00"
+selected-border-alpha     = 0.95
+
+[lock]
+background       = "#000000"
+background-alpha = 0.96
+text             = "#ffead6"
+placeholder      = "#9e5400"
+text-error       = "#ff1a00"
+border           = "#ff8c00"
+border-active    = "#ff8c00"
+border-error     = "#ff1a00"
+border-alpha     = 1.0
+selection        = "#ff8c00"
+selection-alpha  = 0.45
+
+[image-picker]
+text                    = "#ffead6"
+selected-border         = "#ff8c00"
+selected-border-alpha   = 1.0
+unselected-border       = "#4d2200"
+unselected-border-alpha = 0.75

@@ -1,0 +1,51 @@
+# EVA-NERV v4 "IREUL" — Translucent True 4-Color NERV CRT Terminal
+[window]
+opacity = 0.78
+
+[colors.primary]
+background = "#000000"
+foreground = "#ff9d2e"
+
+[colors.cursor]
+text = "#000000"
+cursor = "#ff8c00"
+
+[colors.vi_mode_cursor]
+text = "#000000"
+cursor = "#ff8c00"
+
+[colors.search.matches]
+foreground = "#000000"
+background = "#ffd066"
+
+[colors.search.focused_match]
+foreground = "#000000"
+background = "#ff2a1f"
+
+[colors.footer_bar]
+foreground = "#000000"
+background = "#ff9d2e"
+
+[colors.selection]
+text = "#ffe6a8"
+background = "#4d2200"
+
+[colors.normal]
+black = "#000000"
+red = "#ff2a1f"
+green = "#33ff55"
+yellow = "#ffb833"
+blue = "#ffd066"
+magenta = "#ff5c1a"
+cyan = "#38c4ff"
+white = "#ff9d2e"
+
+[colors.bright]
+black = "#8c4a00"
+red = "#ff5c54"
+green = "#80ff95"
+yellow = "#ffd97d"
+blue = "#ffe6a8"
+magenta = "#ff8547"
+cyan = "#7ad9ff"
+white = "#ffd48a"

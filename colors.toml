@@ -1,0 +1,58 @@
+# EVA-NERV v4 "IREUL" (Episode 13 CRT) — True 4-Color NERV Palette
+# Eliminates royal blue & neon purple; uses authentic Episode 13 CRT phosphor colors:
+# Amber-Orange (#ff9d2e/#ff8c00), Gold-Amber (#ffd066), MAGI Ice-Cyan (#4ab3e2),
+# Phosphor Green (#33ff55), Ireul Signal Crimson (#ff2a1f).
+
+mode = "dark"
+
+accent = "#ff8c00"
+selection = "#4d2200"
+selection_background = "#4d2200"
+selection_foreground = "#ffe6a8"
+muted = "#8c4a00"
+cursor = "#ff8c00"
+
+active_border_color = "#ff8c00"
+active_tab_background = "#ff8c00"
+hyprland_active_border = "rgba(ff8c00ff)"
+hyprland_inactive_border = "rgba(4d2200cc)"
+
+background = "#000000"
+dark_background = "#050505"
+darker_background = "#000000"
+lighter_background = "#120800"
+
+foreground = "#ff9d2e"
+dark_foreground = "#cc6e00"
+light_foreground = "#ffb347"
+bright_foreground = "#ffd48a"
+
+# True 4-Color NERV CRT ANSI Palette (zero royal blue, zero neon purple!)
+red = "#ff2a1f"
+orange = "#ff8c00"
+yellow = "#ffb833"
+green = "#33ff55"
+cyan = "#38c4ff"
+blue = "#ffd066"
+magenta = "#ff5c1a"
+brown = "#9e5400"
+
+bright_red = "#ff5c54"
+bright_yellow = "#ffd97d"
+bright_green = "#80ff95"
+bright_cyan = "#7ad9ff"
+bright_blue = "#ffe6a8"
+bright_magenta = "#ff8547"
+
+# High-contrast NERV command deck icon palette
+icon_paper = "#050505"
+icon_body = "#000000"
+icon_edge = "#ff8c00"
+icon_ink = "#ff9d2e"
+icon_shadow = "#291200"
+icon_contrast = "#000000"
+icon_main = "#ff8c00"
+icon_main_end = "#c80010"
+icon_mark = "#33ff55"
+icon_red = "#c80010"
+icon_orange = "#ff8c00"
