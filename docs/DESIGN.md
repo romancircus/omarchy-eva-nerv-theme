@@ -23,7 +23,7 @@ Early prototypes looked convincingly anime-inspired on a screenshot, yet failed 
 | `NORMAL / SLOW / STOP` button row | Redundant alongside the main verdict stamp | Single iconic double-framed stamp (`可決` / `審議中` / `侵入`) + **one plain-English reason line** (`ALL NOMINAL`, `TAILSCALE DOWN`, `HIGH CPU`, `LOW BATTERY`, etc.) |
 | Large desktop date readout | Duplicated the clock/date already visible in the top bar | Removed |
 | Continuous fake A10 sine-wave oscilloscope | Pretty motion, zero diagnostic value, wasted CPU wakeups | **Real rolling 2-minute CPU + Memory history graph** (30 samples × 4s, zero animation timer) |
-| Top-bar duplicate clock & fake sync badge | Redundant beside Omarchy's native clock | `IREUL \| CPU % · RAM % \| Watts · Time Remaining (Battery %)` |
+| Top-bar duplicate clock & fake sync badge | Redundant beside Omarchy's native clock | `IREUL \| CPU % · RAM % \| 活動限界 HH:MM · Watts (Battery %)` |
 
 ## 3. True 4-Color NERV CRT Palette
 

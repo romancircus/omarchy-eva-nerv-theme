@@ -93,17 +93,19 @@ BarWidget {
   readonly property color barComputeColor: (cpuPct >= 88 || memPct >= 90) ? colMagiBorder : ((cpuPct >= 65 || memPct >= 78) ? colGoldStamp : colInk)
 
   readonly property string barPowerText: {
-    if (!hasBat) return tempC + "°C"
-    if (acOnline) return batStatus === "Charging" ? ("AC · CHG " + battPct + "%") : ("AC " + battPct + "%")
+    if (!hasBat) return "外部電源 " + tempC + "°C"
+    if (acOnline) return batStatus === "Charging" ? ("外部電源 充電 " + battPct + "%") : ("外部電源 AC " + battPct + "%")
     if (battRemainSec >= 0) {
       var h = Math.floor(battRemainSec / 3600)
       var m = Math.floor((battRemainSec % 3600) / 60)
       var hm = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0")
-      return drawWatts > 0.1 ? (drawWatts.toFixed(1) + "W · " + hm + " (" + battPct + "%)") : (hm + " · " + battPct + "%")
+      return drawWatts > 0.1
+        ? ("活動限界 " + hm + " · " + drawWatts.toFixed(1) + "W (" + battPct + "%)")
+        : ("活動限界 " + hm + " · " + battPct + "%")
     }
-    return drawWatts > 0.1 ? (drawWatts.toFixed(1) + "W · BAT " + battPct + "%") : ("BAT " + battPct + "%")
+    return drawWatts > 0.1 ? ("内部電源 " + drawWatts.toFixed(1) + "W · " + battPct + "%") : ("内部電源 " + battPct + "%")
   }
-  readonly property color heroColor: !acOnline && hasBat ? (battPct <= 20 ? colMagiBorder : colAmberBright) : colAmber
+  readonly property color heroColor: (!acOnline && hasBat) ? colMagiBorder : colAmber
 
   // Popup 7-segment display: real battery remaining, power draw, AC %, or CPU temp (NO duplicate clock!)
   readonly property string heroDigits: {

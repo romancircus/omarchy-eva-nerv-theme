@@ -29,7 +29,7 @@ Both plugins automatically hide and pause all timers when you switch to any them
    - **Top-left (`提訴`):** Real operator essentials only — `IREUL` live status dot, active Wi-Fi SSID (or wired/offline), mesh/VPN status, live wattage draw (or AC status), and 1-minute load average.
    - **Top-right (`決議`):** Double-framed status stamp (`可決` / `審議中` / `侵入`) plus one plain-English reason line (`ALL NOMINAL`, `HIGH CPU`, `TAILSCALE DOWN`, `LOW BATTERY`, etc.).
    - **Bottom dock:** Discrete segmented LED meters (`CPU`, `MEM`, `TEMP`, `DISK`) and a real rolling **2-minute CPU + Memory history graph** (updated every 4 seconds, no fake sine waves).
-2. **`ireul.eva-bar`** — Compact `0px` top-bar telemetry pill (`IREUL | CPU % · RAM % | Watts · Remaining Time (Battery %)`) with a clickable zero-noise control deck popup featuring a slanted 7-segment power readout, mini MAGI triad, and 2-minute history chart.
+2. **`ireul.eva-bar`** — Compact `0px` top-bar telemetry pill (`IREUL | CPU % · RAM % | 活動限界 HH:MM · Watts (Battery %)`) with a clickable zero-noise control deck popup featuring a slanted 7-segment power readout, mini MAGI triad, and 2-minute history chart.
 
 ## Quick Install
 
@@ -38,8 +38,8 @@ Both plugins automatically hide and pause all timers when you switch to any them
 Clone the repository into a permanent location and run `./install.sh`. Symlinking tells Omarchy this is your local working copy so it preserves `hyprland.lua` and `alacritty.toml` instead of stripping executable configs from a raw git clone.
 
 ```bash
-git clone https://github.com/romancircus/omarchy-eva-nerv-theme.git ~/Applications/omarchy-eva-nerv-theme
-cd ~/Applications/omarchy-eva-nerv-theme
+git clone https://github.com/romancircus/omarchy-eva-nerv-theme.git ~/.local/share/omarchy-eva-nerv-theme
+cd ~/.local/share/omarchy-eva-nerv-theme
 ./install.sh --apply
 ```
 
@@ -83,7 +83,7 @@ omarchy theme set <your-theme>
 To remove the theme and plugin symlinks cleanly:
 
 ```bash
-cd ~/Applications/omarchy-eva-nerv-theme
+cd ~/.local/share/omarchy-eva-nerv-theme
 ./uninstall.sh
 ```
 
