@@ -67,13 +67,15 @@ Item {
   // Live systemd failed units & recent error journal entries
   property var errLogs: []
 
-  // Living MAGI circuit & fast Ireul virus mutation state (zero shadowBlur)
+  // Living cellular-automaton MAGI circuit state (zero shadowBlur)
   property int virusTick: 0
   property int activeBusLeg: 0
   property int busCycleCount: 0
+  property int pendingPulseLeg: -1
   property real legProgress: 0.0
   property bool legFlashing: false
   readonly property bool virusPacketMode: (hasReject || hasWarn || emergencyMode || (busCycleCount % 2 === 1))
+  readonly property int fleetOfflineCount: Math.max(0, fleetNodes.length - fleetOnlineCount)
 
   // Rolling 2-minute real history buffers (30 samples x 4s)
   property var cpuHist: []
@@ -285,11 +287,12 @@ Item {
     }
   }
 
+  // Fast 240ms cellular-automaton tick (~4 FPS, flat fillRect only, zero shadowBlur)
   Timer {
-    interval: 900
+    interval: 240
     running: root.evaActive
     repeat: true
-    onTriggered: root.virusTick = (root.virusTick + 1) % 10000
+    onTriggered: root.virusTick = (root.virusTick + 1) % 100000
   }
 
   // Sequential 3-node MAGI bus transfer circuit (CASPER·3 -> MELCHIOR·1 -> BALTHASAR·2 -> CASPER·3)
@@ -303,6 +306,7 @@ Item {
     PropertyAction { target: root; property: "legFlashing"; value: false }
     NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
     PropertyAction { target: root; property: "legFlashing"; value: true }
+    ScriptAction { script: root.pendingPulseLeg = 0 }
     PauseAnimation { duration: 120 }
 
     // Leg 1: MELCHIOR·1 -> BALTHASAR·2
@@ -310,6 +314,7 @@ Item {
     PropertyAction { target: root; property: "legFlashing"; value: false }
     NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
     PropertyAction { target: root; property: "legFlashing"; value: true }
+    ScriptAction { script: root.pendingPulseLeg = 1 }
     PauseAnimation { duration: 120 }
 
     // Leg 2: BALTHASAR·2 -> CASPER·3
@@ -317,6 +322,7 @@ Item {
     PropertyAction { target: root; property: "legFlashing"; value: false }
     NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
     PropertyAction { target: root; property: "legFlashing"; value: true }
+    ScriptAction { script: root.pendingPulseLeg = 2 }
     PauseAnimation { duration: 120 }
 
     ScriptAction { script: root.busCycleCount = (root.busCycleCount + 1) % 1000 }
@@ -389,32 +395,22 @@ Item {
     }
   }
 
-  // Monumental Episode 13 "IREUL" MAGI Stage (ZERO shadowBlur; creeping virus updates every 2s)
-  component IreulMagiCanvas: Canvas {
+  // LAYER 1: Static VLSI Silicon Base + Double-Rail Amber MAGI Bus Conduits (0% ongoing CPU!)
+  component MagiSiliconBaseCanvas: Canvas {
     property string voteB: "AGREE"
     property string voteC: "AGREE"
     property string voteM: "AGREE"
-    property real loadB: 0.35
-    property real loadC: 0.15
-    property real loadM: 0.25
-    property string metaB: ""
-    property string metaC: ""
-    property string metaM: ""
-    property int virusTick: 0
     property int focusNode: 0
+    readonly property string siliconUrl: Qt.resolvedUrl("magi_silicon_dark.jpg")
 
     onVoteBChanged: requestPaint()
     onVoteCChanged: requestPaint()
     onVoteMChanged: requestPaint()
-    onLoadBChanged: requestPaint()
-    onLoadCChanged: requestPaint()
-    onLoadMChanged: requestPaint()
-    onMetaBChanged: requestPaint()
-    onMetaCChanged: requestPaint()
-    onMetaMChanged: requestPaint()
-    onVirusTickChanged: requestPaint()
+    onFocusNodeChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
+    onImageLoaded: requestPaint()
+    Component.onCompleted: loadImage(siliconUrl)
 
     onPaint: {
       var ctx = getContext("2d")
@@ -428,250 +424,378 @@ Item {
       function px(vx) { return cx + vx * u }
       function py(vy) { return cy + vy * u }
 
-      // Episode 13 amber bus bars (zero shadowBlur: layered stroke)
-      function drawBus(x1, y1, x2, y2) {
-        ctx.strokeStyle = "rgba(255, 140, 0, 0.28)"
-        ctx.lineWidth = Math.max(6, 12 * u)
-        ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
-        ctx.strokeStyle = "#FF8C00"
-        ctx.lineWidth = Math.max(3, 5.5 * u)
-        ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
-        ctx.strokeStyle = "#FFD48A"
-        ctx.lineWidth = Math.max(1, 1.5 * u)
-        ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
+      // Double-rail glowing amber MAGI bus conduits (zero shadowBlur)
+      function drawDoubleBus(x1, y1, x2, y2) {
+        var dx = x2 - x1, dy = y2 - y1
+        var len = Math.max(1, Math.sqrt(dx * dx + dy * dy))
+        var nx = (-dy / len) * 6.5
+        var ny = (dx / len) * 6.5
+        var rails = [1, -1]
+        for (var r = 0; r < 2; r++) {
+          var s = rails[r]
+          var ax = px(x1 + nx * s), ay = py(y1 + ny * s)
+          var bx = px(x2 + nx * s), by = py(y2 + ny * s)
+          ctx.strokeStyle = "rgba(255, 140, 0, 0.25)"
+          ctx.lineWidth = Math.max(5, 9 * u)
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke()
+          ctx.strokeStyle = "#FF8C00"
+          ctx.lineWidth = Math.max(2, 3.8 * u)
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke()
+          ctx.strokeStyle = "#FFE6A8"
+          ctx.lineWidth = Math.max(1, 1.2 * u)
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke()
+        }
       }
-      drawBus(-118, -46, -158, -12)
-      drawBus(118, -46, 158, -12)
-      drawBus(-92, 118, 92, 118)
+      drawDoubleBus(-118, -46, -158, -12)
+      drawDoubleBus(118, -46, 158, -12)
+      drawDoubleBus(-92, 118, 92, 118)
+      // Inner secondary tie-bars forming central MAGI inverted triangle (wide enough for clean MAGI text)
+      ctx.strokeStyle = "#FF8C00"
+      ctx.lineWidth = Math.max(1.5, 2.2 * u)
+      ctx.beginPath()
+      ctx.moveTo(px(-78), py(6)); ctx.lineTo(px(78), py(6))
+      ctx.lineTo(px(0), py(110)); ctx.closePath()
+      ctx.stroke()
+      ctx.strokeStyle = "rgba(255, 212, 138, 0.65)"
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(px(-66), py(12)); ctx.lineTo(px(66), py(12))
+      ctx.lineTo(px(0), py(98)); ctx.closePath()
+      ctx.stroke()
 
-      // Connected, branching & actively creeping Episode 13 Ireul viral colony
-      function drawIreulBlocks(seed, box, load, isReject, tick, isFocused) {
+      // Central floating amber MAGI emblem cleanly centered inside inverted triangle
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillStyle = "#FF8C00"
+      ctx.font = "900 " + Math.max(15, Math.round(22 * u)) + "px 'Noto Serif CJK JP', serif"
+      ctx.fillText("MAGI", cx, py(39))
+
+      var imgReady = isImageLoaded(siliconUrl)
+
+      function drawSiliconMonolith(pts, box, crop, vote, isFocused) {
+        var isReject = vote === "REJECT"
         var bx = px(box[0]), by = py(box[1])
         var bw = (box[2] - box[0]) * u
         var bh = (box[3] - box[1]) * u
-
-        // Crisp internal dark-blue logic circuit grid
-        ctx.strokeStyle = isReject ? "rgba(70, 0, 0, 0.50)" : "rgba(18, 70, 108, 0.48)"
-        ctx.lineWidth = 1
-        for (var gx = 1; gx < 5; gx++) {
-          var lx = bx + (bw * gx) / 5
-          ctx.beginPath(); ctx.moveTo(lx, by); ctx.lineTo(lx, by + bh); ctx.stroke()
-        }
-        for (var gy = 1; gy < 6; gy++) {
-          var ly = by + (bh * gy) / 6
-          ctx.beginPath(); ctx.moveTo(bx, ly); ctx.lineTo(bx + bw, ly); ctx.stroke()
-        }
-
-        if (isReject) {
-          var shiftR = (tick % 3) * 0.015
-          ctx.fillStyle = "#000000"
-          ctx.fillRect(bx + bw * (0.14 + shiftR), by + bh * 0.16, bw * 0.18, bh * 0.035)
-          ctx.fillRect(bx + bw * 0.22, by + bh * 0.19, bw * 0.08, bh * 0.045)
-          ctx.fillRect(bx + bw * (0.62 - shiftR), by + bh * 0.72, bw * 0.20, bh * 0.04)
-          return
-        }
-
-        function hsh(a, b) {
-          var v = Math.sin(seed * 19.37 + a * 78.233 + b * 41.119) * 43758.5453
-          return v - Math.floor(v)
-        }
-
-        // Roaming breach spine moves smoothly across each monolith's logic grid
-        var spineX = (seed === 2)
-          ? (bx + bw * (0.50 + 0.22 * Math.sin(tick * 0.42 + 0.5)))
-          : ((seed === 3)
-            ? (bx + bw * (0.54 + 0.28 * Math.cos(tick * 0.37 + 1.4)))
-            : (bx + bw * (0.46 + 0.28 * Math.sin(tick * 0.39 + 2.1))))
-        var spineY = (seed === 2)
-          ? (by + bh * (0.44 + 0.20 * Math.cos(tick * 0.31)))
-          : ((seed === 3)
-            ? (by + bh * (0.54 + 0.22 * Math.sin(tick * 0.29 + 0.8)))
-            : (by + bh * (0.54 + 0.22 * Math.cos(tick * 0.33 + 1.1))))
-
-        var rows = Math.max(5, Math.min(20, Math.round(5 + load * 15)))
-        var stepH = Math.max(4, bh * (0.026 + load * 0.012))
-        var probeTips = []
-
-        for (var pass = 0; pass < 2; pass++) {
-          ctx.fillStyle = pass === 0 ? "#000000" : "#C80010"
-          var pad = pass === 0 ? 1.5 : 0
-
-          var trunkW = bw * (0.035 + load * 0.055)
-          var trunkTop = spineY - (rows * 0.45) * stepH
-          var trunkH = rows * stepH * 0.92
-          ctx.fillRect(spineX - trunkW * 0.4 - pad, trunkTop - pad, trunkW + pad * 2, trunkH + pad * 2)
-
-          for (var i = 0; i < rows; i++) {
-            var rOff = (i - rows * 0.48) * stepH * 0.88
-            var ry = spineY + rOff
-            var env = 1.0 - Math.min(1.0, Math.abs((i - rows * 0.45) / (rows * 0.58)))
-            // Living organic breathing + focus surge when the bus packet hits this node
-            var creep = 0.84 + 0.30 * Math.sin(tick * 0.78 + i * 1.3 + seed * 2.1) + (isFocused ? 0.10 : 0.0)
-            var reach = (0.08 + load * 0.52) * (0.35 + env * 0.85) * (0.55 + hsh(i, 1) * 0.70) * creep
-            var rw = bw * Math.min(0.84, reach)
-            var rh = stepH * (0.72 + hsh(i, 2) * 0.78)
-            var dirLeft = hsh(i + (tick % 3), 3) < 0.55
-
-            var rx = dirLeft ? (spineX - rw + trunkW * 0.5) : (spineX - trunkW * 0.25)
-            ctx.fillRect(rx - pad, ry - pad, rw + pad * 2, rh + pad * 2)
-
-            if (hsh(i, 4) > 0.32 && (load > 0.10 || isFocused)) {
-              var pulseStep = 0.65 + 0.75 * Math.abs(Math.sin(tick * 0.95 + i * 1.7 + seed))
-              var pw = bw * (0.06 + load * 0.22) * (0.45 + hsh(i, 5) * 0.65) * pulseStep
-              var ph = Math.max(2.2, stepH * 0.28)
-              var pxTip = dirLeft ? (rx - pw + 2) : (rx + rw - 2)
-              ctx.fillRect(pxTip - pad, ry + rh * 0.3 - pad, pw + pad * 2, ph + pad * 2)
-
-              if (pass === 1 && ((i + tick + seed) % 4 === 0)) {
-                var tipX = dirLeft ? pxTip : (pxTip + pw - 3)
-                probeTips.push({ x: tipX, y: ry + rh * 0.3, w: Math.max(3, 5 * u), h: ph })
-              }
-            }
-          }
-        }
-
-        // Jumping grid-snapped satellite corruption clusters (2 per brain, hop every 2 ticks)
-        var cellW = bw / 5.0
-        var cellH = bh / 6.0
-        for (var s = 0; s < 2; s++) {
-          var phase = Math.floor((tick + s * 3 + seed) / 2)
-          var col = Math.floor(hsh(phase, 21 + s) * 4)
-          var row = Math.floor(hsh(phase, 31 + s) * 5)
-          var sx0 = bx + col * cellW + cellW * (0.12 + hsh(phase, 41 + s) * 0.28)
-          var sy0 = by + row * cellH + cellH * (0.14 + hsh(phase, 51 + s) * 0.24)
-          var sw0 = Math.max(10, cellW * (0.34 + hsh(phase, 61 + s) * 0.30))
-          var sh0 = Math.max(5, cellH * (0.16 + hsh(phase, 71 + s) * 0.14))
-          var sw1 = sw0 * (0.45 + hsh(phase, 81 + s) * 0.45)
-          var sx1 = sx0 + (s === 0 ? sw0 * 0.28 : -sw1 * 0.22)
-          var sy1 = sy0 + sh0 - 1
-          // Crisp black outer contour
-          ctx.fillStyle = "#000000"
-          ctx.fillRect(sx0 - 1.5, sy0 - 1.5, sw0 + 3, sh0 + 3)
-          ctx.fillRect(sx1 - 1.5, sy1 - 1.5, sw1 + 3, sh0 * 0.78 + 3)
-          // Crimson cluster fill
-          ctx.fillStyle = "#C80010"
-          ctx.fillRect(sx0, sy0, sw0, sh0)
-          ctx.fillRect(sx1, sy1, sw1, sh0 * 0.78)
-          // Tiny carved fault void + bright active leading pixel
-          ctx.fillStyle = "#000000"
-          ctx.fillRect(sx0 + sw0 * 0.24, sy0 + sh0 * 0.28, Math.max(3, sw0 * 0.22), Math.max(2, sh0 * 0.38))
-          ctx.fillStyle = isFocused ? "#FF6B47" : "#FF3B1F"
-          ctx.fillRect(sx1 + sw1 - Math.max(4, 6 * u), sy1 + 1, Math.max(4, 6 * u), Math.max(2, sh0 * 0.5))
-        }
-
-        // Crisp bright-red leading infection pixels along advancing probe tips
-        ctx.fillStyle = isFocused ? "#FF6B47" : "#FF3B1F"
-        for (var t = 0; t < probeTips.length; t++) {
-          var tp = probeTips[t]
-          ctx.fillRect(tp.x, tp.y, tp.w, tp.h)
-        }
-
-        // Carved angular pure-black viral core faults shifting subtly every tick
-        var cuts = Math.max(2, Math.round(load * 9))
-        for (var c = 0; c < cuts; c++) {
-          var ci = (Math.floor(hsh(c, 7) * rows) + (c % 2 === 0 ? (tick % 2) : 0)) % rows
-          var cyC = spineY + (ci - rows * 0.48) * stepH * 0.88
-          var cwC = bw * (0.04 + hsh(c, 8) * 0.14)
-          var chC = Math.max(2.5, stepH * (0.32 + hsh(c, 9) * 0.42))
-          var driftC = ((tick + c) % 3 - 1) * bw * 0.014
-          var cxOff = (seed === 3) ? (-cwC * 0.9 - bw * hsh(c, 10) * load * 0.25 + driftC)
-                    : ((seed === 1) ? (bw * hsh(c, 10) * load * 0.22 + driftC)
-                                    : (-cwC * 0.85 + (hsh(c, 10) - 0.55) * bw * load * 0.38 + driftC))
-          ctx.fillStyle = (c % 3 === 1) ? "#4AB3E2" : "#000000"
-          ctx.fillRect(spineX + cxOff, cyC, cwC, chC)
-        }
-      }
-
-      function drawMonolith(pts, box, seed, title, vote, load, meta, tx, ty, isFocused) {
-        var isReject = vote === "REJECT"
-        var baseFill = isReject ? "#C80010" : "#4AB3E2"
 
         ctx.save()
         ctx.beginPath()
         ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
         for (var i = 1; i < pts.length; i++) ctx.lineTo(px(pts[i][0]), py(pts[i][1]))
         ctx.closePath()
-        ctx.fillStyle = baseFill
+        ctx.fillStyle = isReject ? "#260205" : "#071E30"
         ctx.fill()
         ctx.clip()
 
-        drawIreulBlocks(seed, box, load, isReject, virusTick, isFocused)
+        if (imgReady) {
+          ctx.globalAlpha = isReject ? 0.35 : 0.96
+          ctx.drawImage(siliconUrl, crop[0], crop[1], crop[2], crop[3], bx, by, bw, bh)
+          ctx.globalAlpha = 1.0
+        } else {
+          // Minimal dark fallback grid only before texture finishes loading
+          ctx.strokeStyle = "rgba(74, 179, 226, 0.22)"
+          ctx.lineWidth = 1
+          for (var gx = 1; gx < 8; gx++) {
+            var lx = bx + (bw * gx) / 8
+            ctx.beginPath(); ctx.moveTo(lx, by); ctx.lineTo(lx, by + bh); ctx.stroke()
+          }
+          for (var gy = 1; gy < 6; gy++) {
+            var ly = by + (bh * gy) / 6
+            ctx.beginPath(); ctx.moveTo(bx, ly); ctx.lineTo(bx + bw, ly); ctx.stroke()
+          }
+        }
+
+        // Subtle inner cyan architectural rim
+        ctx.strokeStyle = isReject ? "rgba(255, 59, 31, 0.50)" : "rgba(74, 179, 226, 0.45)"
+        ctx.lineWidth = Math.max(2, 4 * u)
+        ctx.stroke()
         ctx.restore()
 
-        // Glowing red-orange monolith outline (pulses brighter on active focus node)
+        // Outer glowing red-orange monolith perimeter (zero shadowBlur)
         ctx.beginPath()
         ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
         for (var j = 1; j < pts.length; j++) ctx.lineTo(px(pts[j][0]), py(pts[j][1]))
         ctx.closePath()
-        ctx.strokeStyle = isFocused ? "rgba(255, 107, 71, 0.50)" : "rgba(255, 59, 31, 0.32)"
-        ctx.lineWidth = Math.max(4, (isFocused ? 7.5 : 6) * u)
+        ctx.strokeStyle = isFocused ? "rgba(255, 107, 71, 0.52)" : "rgba(255, 59, 31, 0.30)"
+        ctx.lineWidth = Math.max(4, (isFocused ? 8.0 : 6.0) * u)
         ctx.stroke()
         ctx.strokeStyle = isFocused ? "#FF6B47" : "#FF3B1F"
-        ctx.lineWidth = Math.max(1.5, (isFocused ? 2.8 : 2.2) * u)
+        ctx.lineWidth = Math.max(1.5, (isFocused ? 2.6 : 2.1) * u)
         ctx.stroke()
-
-        // Crisp readable knocked-out black monolith label with subtle protective halo
-        var cxT = px(tx), cyT = py(ty)
-        ctx.textAlign = "center"
-        ctx.textBaseline = "middle"
-
-        var titlePx = Math.max(18, Math.round(30 * u))
-        ctx.font = "900 " + titlePx + "px 'Liberation Sans', sans-serif"
-        ctx.strokeStyle = isReject ? "rgba(200, 0, 16, 0.72)" : "rgba(74, 179, 226, 0.72)"
-        ctx.lineWidth = Math.max(2, 3 * u)
-        ctx.strokeText(title, cxT, cyT)
-        ctx.fillStyle = "#000000"
-        ctx.fillText(title, cxT, cyT)
-
-        // Subtle monolith-colored backing pill behind meta sub-label for legibility over viral colonies
-        var metaPx = Math.max(10, Math.round(12.5 * u))
-        ctx.font = "700 " + metaPx + "px 'Liberation Sans', sans-serif"
-        var metaW = ctx.measureText(meta).width
-        var pillW = metaW + 14 * u
-        var pillH = metaPx + 8 * u
-        var metaY = cyT + 30 * u
-        ctx.fillStyle = isReject ? "rgba(200, 0, 16, 0.88)" : "rgba(74, 179, 226, 0.88)"
-        ctx.fillRect(cxT - pillW / 2, metaY - pillH / 2, pillW, pillH)
-        ctx.fillStyle = "rgba(0, 0, 0, 0.92)"
-        ctx.fillText(meta, cxT, metaY + 0.5)
       }
 
-      // Top-Center: BALTHASAR·2 (Memory & Disk) — focusNode 1
-      drawMonolith(
+      // Distinct crops from 1200x675 magi_silicon_dark.jpg so each brain has unique IC die geometry
+      drawSiliconMonolith(
         [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
-        [-162, -285, 162, -4], 2,
-        "BALTHASAR·2", voteB, loadB, metaB,
-        0, -148, focusNode === 1
+        [-162, -285, 162, -4], [250, 90, 700, 500], voteB, focusNode === 1
       )
-
-      // Bottom-Left: CASPER·3 (Internet & Tailscale Mesh) — focusNode 2
-      drawMonolith(
+      drawSiliconMonolith(
         [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
-        [-440, -68, -92, 268], 3,
-        "CASPER·3", voteC, loadC, metaC,
-        -266, 118, focusNode === 2
+        [-440, -68, -92, 268], [0, 0, 720, 620], voteC, focusNode === 2
       )
-
-      // Bottom-Right: MELCHIOR·1 (CPU & Thermals) — focusNode 0
-      drawMonolith(
+      drawSiliconMonolith(
         [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
-        [92, -68, 440, 268], 1,
-        "MELCHIOR·1", voteM, loadM, metaM,
-        266, 118, focusNode === 0
+        [92, -68, 440, 268], [480, 55, 720, 620], voteM, focusNode === 0
       )
+    }
+  }
 
-      // Floating glowing amber MAGI label in the central black triangle
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillStyle = "#FF8C00"
-      ctx.font = "900 " + Math.max(22, Math.round(38 * u)) + "px 'Noto Serif CJK JP', serif"
-      ctx.fillText("MAGI", cx, py(52))
+  // LAYER 2: Real 5-State 2D Cellular Automaton Percolation + Firewall Sparks (240ms, ZERO shadowBlur!)
+  // States: 0=HEALTHY (transparent silicon), 1=FRONTIER (#FF3B1F), 2=INFECTED (#C80010/#8A000C),
+  //         3=NECROTIC (#040001 void), 4=FIREWALL SPARK (#E6FAFF/#7AE8FF cross-flare, heals -> 0 next tick)
+  component IreulCellularCanvas: Canvas {
+    property int tick: 0
+    property int pulseLeg: -1
+    property real targetB: 0.38
+    property real targetC: 0.28
+    property real targetM: 0.34
+    property string voteB: "AGREE"
+    property string voteC: "AGREE"
+    property string voteM: "AGREE"
 
-      // Subtle fine CRT scanlines across the whole MAGI stage
-      ctx.fillStyle = "rgba(0, 0, 0, 0.14)"
-      for (var sy = 0; sy < height; sy += 3) {
-        ctx.fillRect(0, sy, width, 1)
+    readonly property int cols: 36
+    readonly property int rows: 26
+    property var gridB: []
+    property var gridC: []
+    property var gridM: []
+    property bool initialized: false
+
+    function seedCluster(grid, pc, pr, radius) {
+      for (var dc = -radius; dc <= radius; dc++) {
+        for (var dr = -radius; dr <= radius; dr++) {
+          var c = pc + dc, r = pr + dr
+          if (c < 0 || c >= cols || r < 0 || r >= rows) continue
+          if (Math.abs(dc) + Math.abs(dr) <= radius + 1) {
+            var idx = r * cols + c
+            if (grid[idx] === 0 && Math.random() < 0.78) grid[idx] = (Math.abs(dc) + Math.abs(dr) >= radius ? 1 : 2)
+          }
+        }
       }
+      if (pc >= 0 && pc < cols && pr >= 0 && pr < rows) grid[pr * cols + pc] = 2
+    }
+
+    function stepGrid(grid, targetRatio, pc, pr, inject, isReject) {
+      var total = cols * rows
+      var next = grid.slice()
+      var infected = 0
+      for (var i = 0; i < total; i++) {
+        if (grid[i] >= 1 && grid[i] <= 3) infected++
+      }
+      var curRatio = infected / total
+      var effTarget = isReject ? 0.90 : targetRatio
+      var pressure = effTarget - curRatio
+
+      var pInfect = Math.max(0.05, Math.min(0.46, 0.16 + pressure * 0.85))
+      var pHeal = Math.max(0.04, Math.min(0.42, 0.15 - pressure * 0.82))
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var idx = r * cols + c
+          var st = grid[idx]
+
+          // Check 4 orthogonal neighbors
+          var infN = 0
+          var healthyN = 0
+          var upInf = (r > 0) && (grid[idx - cols] === 1 || grid[idx - cols] === 2)
+          var dnInf = (r < rows - 1) && (grid[idx + cols] === 1 || grid[idx + cols] === 2)
+          var lfInf = (c > 0) && (grid[idx - 1] === 1 || grid[idx - 1] === 2)
+          var rtInf = (c < cols - 1) && (grid[idx + 1] === 1 || grid[idx + 1] === 2)
+          if (upInf) infN++; else if (r > 0 && grid[idx - cols] === 0) healthyN++
+          if (dnInf) infN++; else if (r < rows - 1 && grid[idx + cols] === 0) healthyN++
+          if (lfInf) infN++; else if (c > 0 && grid[idx - 1] === 0) healthyN++
+          if (rtInf) infN++; else if (c < cols - 1 && grid[idx + 1] === 0) healthyN++
+
+          var allSolid = true
+          if (r > 0 && (grid[idx - cols] === 0 || grid[idx - cols] === 4)) allSolid = false
+          if (r < rows - 1 && (grid[idx + cols] === 0 || grid[idx + cols] === 4)) allSolid = false
+          if (c > 0 && (grid[idx - 1] === 0 || grid[idx - 1] === 4)) allSolid = false
+          if (c < cols - 1 && (grid[idx + 1] === 0 || grid[idx + 1] === 4)) allSolid = false
+
+          if (st === 4) {
+            // Firewall spark flashes 1 tick then restores silicon to healthy!
+            next[idx] = 0
+          } else if (st === 0) {
+            if (infN > 0) {
+              // Slight horizontal/vertical finger bias for authentic rectilinear PCB percolation
+              var boost = ((lfInf || rtInf) && !(upInf || dnInf)) ? 1.28 : 1.0
+              if (Math.random() < pInfect * (0.55 + infN * 0.28) * boost) next[idx] = 1
+            }
+          } else if (st === 1) {
+            if (healthyN > 0 && Math.random() < pHeal * 0.65) {
+              next[idx] = 4 // Firewall counter-attack spark!
+            } else if (Math.random() < 0.58) {
+              next[idx] = 2
+            }
+          } else if (st === 2) {
+            if (allSolid && Math.random() < 0.26) {
+              next[idx] = 3 // Hollow into necrotic pitch-black core
+            } else if (healthyN > 0 && Math.random() < pHeal * 0.52) {
+              next[idx] = 4 // Firewall strikes exposed edge
+            } else if (healthyN > 0 && Math.random() < 0.08) {
+              next[idx] = 1 // Re-ignite active frontier
+            }
+          } else if (st === 3) {
+            if (healthyN > 0 && Math.random() < 0.35) {
+              next[idx] = 2 // Erosion on exposed necrotic edge
+            }
+          }
+        }
+      }
+
+      if (inject) {
+        // Fresh viral burst from MAGI bus port when packet arrives
+        seedCluster(next, pc, pr, 2)
+        // Secondary random frontier surge pocket
+        for (var s = 0; s < 3; s++) {
+          var rc = Math.floor(Math.random() * cols)
+          var rr = Math.floor(Math.random() * rows)
+          var ri = rr * cols + rc
+          if (next[ri] === 1 || next[ri] === 2) seedCluster(next, rc, rr, 1)
+        }
+      }
+
+      // Keep port breach alive so the simulation never dies out
+      var portIdx = pr * cols + pc
+      if (next[portIdx] === 0) next[portIdx] = 1
+      if (pc + 1 < cols && next[portIdx + 1] === 0 && Math.random() < 0.45) next[portIdx + 1] = 1
+      if (pr - 1 >= 0 && next[portIdx - cols] === 0 && Math.random() < 0.45) next[portIdx - cols] = 1
+
+      return next
+    }
+
+    function initGrids() {
+      var n = cols * rows
+      var b = [], c = [], m = []
+      for (var i = 0; i < n; i++) { b.push(0); c.push(0); m.push(0) }
+      // Seed at exact central MAGI bus entry ports
+      seedCluster(b, 18, 24, 4) // BALTHASAR·2 bottom center
+      seedCluster(c, 33, 13, 4) // CASPER·3 inner-right edge
+      seedCluster(m, 2, 13, 4)  // MELCHIOR·1 inner-left edge
+      // Pre-warm 10 simulation steps so desktop starts with mature organic percolation!
+      for (var k = 0; k < 10; k++) {
+        b = stepGrid(b, targetB, 18, 24, false, false)
+        c = stepGrid(c, targetC, 33, 13, false, false)
+        m = stepGrid(m, targetM, 2, 13, false, false)
+      }
+      gridB = b; gridC = c; gridM = m
+      initialized = true
+      requestPaint()
+    }
+
+    Component.onCompleted: initGrids()
+
+    onTickChanged: {
+      if (!initialized) return
+      var injM = (pulseLeg === 0)
+      var injB = (pulseLeg === 1)
+      var injC = (pulseLeg === 2)
+      gridB = stepGrid(gridB, targetB, 18, 24, injB, voteB === "REJECT")
+      gridC = stepGrid(gridC, targetC, 33, 13, injC, voteC === "REJECT")
+      gridM = stepGrid(gridM, targetM, 2, 13, injM, voteM === "REJECT")
+      requestPaint()
+    }
+
+    onPulseLegChanged: {
+      if (!initialized || pulseLeg < 0) return
+      if (pulseLeg === 0) gridM = stepGrid(gridM, targetM, 2, 13, true, voteM === "REJECT")
+      else if (pulseLeg === 1) gridB = stepGrid(gridB, targetB, 18, 24, true, voteB === "REJECT")
+      else if (pulseLeg === 2) gridC = stepGrid(gridC, targetC, 33, 13, true, voteC === "REJECT")
+      requestPaint()
+    }
+
+    onWidthChanged: requestPaint()
+    onHeightChanged: requestPaint()
+
+    onPaint: {
+      var ctx = getContext("2d")
+      ctx.clearRect(0, 0, width, height)
+      if (!initialized || width < 200 || height < 160) return
+
+      var cx = width / 2
+      var cy = height / 2 + 6
+      var u = Math.min(width / 1180, height / 620)
+      function px(vx) { return cx + vx * u }
+      function py(vy) { return cy + vy * u }
+
+      function renderBrain(pts, box, grid, dirSign) {
+        var bx = px(box[0]), by = py(box[1])
+        var bw = (box[2] - box[0]) * u
+        var bh = (box[3] - box[1]) * u
+        var cw = bw / cols
+        var ch = bh / rows
+        var sparks = []
+
+        ctx.save()
+        ctx.beginPath()
+        ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(px(pts[i][0]), py(pts[i][1]))
+        ctx.closePath()
+        ctx.clip()
+
+        for (var r = 0; r < rows; r++) {
+          var ry = by + r * ch
+          for (var c = 0; c < cols; c++) {
+            var st = grid[r * cols + c]
+            if (st === 0) continue
+            var rx = bx + c * cw
+
+            if (st === 3) {
+              // Pitch-black hollowed necrotic void with rare dying red silicon speck
+              ctx.fillStyle = "#040001"
+              ctx.fillRect(rx, ry, cw + 0.6, ch + 0.6)
+              if (((c * 17 + r * 31 + tick) % 19) === 0) {
+                ctx.fillStyle = "#5A060E"
+                ctx.fillRect(rx + cw * 0.35, ry + ch * 0.35, Math.max(1.5, cw * 0.28), Math.max(1.5, ch * 0.28))
+              }
+            } else if (st === 2) {
+              // Rich stepped crimson cellular cluster
+              ctx.fillStyle = (((c ^ r) & 1) === 0) ? "#C80010" : "#8A000C"
+              ctx.fillRect(rx, ry, cw + 0.5, ch + 0.5)
+              if (((c * 13 + r * 7) % 11) === 0) {
+                ctx.fillStyle = "#000000"
+                ctx.fillRect(rx + cw * 0.2, ry + ch * 0.25, cw * 0.35, ch * 0.3)
+              }
+            } else if (st === 1) {
+              // Blazing active infection frontier + rare horizontal digital scanline tear
+              ctx.fillStyle = (((c + r + tick) & 1) === 0) ? "#FF3B1F" : "#FF6B47"
+              ctx.fillRect(rx, ry, cw + 0.5, ch + 0.5)
+              if (((c * 29 + r * 11 + tick * 7) % 9) === 0) {
+                var tearLen = cw * (1.8 + ((c + tick) % 3) * 0.9)
+                var tx0 = dirSign < 0 ? (rx - tearLen + cw) : rx
+                ctx.fillStyle = "rgba(255, 59, 31, 0.85)"
+                ctx.fillRect(tx0, ry + ch * 0.42, tearLen, Math.max(1.5, ch * 0.18))
+              }
+            } else if (st === 4) {
+              sparks.push({ x: rx, y: ry })
+            }
+          }
+        }
+
+        // Render crisp white-cyan firewall counter-attack cross-sparks on top
+        for (var s = 0; s < sparks.length; s++) {
+          var sp = sparks[s]
+          ctx.fillStyle = "rgba(122, 232, 255, 0.72)"
+          ctx.fillRect(sp.x - cw * 0.85, sp.y + ch * 0.40, cw * 2.7, Math.max(1.5, ch * 0.22))
+          ctx.fillRect(sp.x + cw * 0.40, sp.y - ch * 0.45, Math.max(1.5, cw * 0.22), ch * 1.9)
+          ctx.fillStyle = "#E6FAFF"
+          ctx.fillRect(sp.x + cw * 0.1, sp.y + ch * 0.1, Math.max(2, cw * 0.8), Math.max(2, ch * 0.8))
+        }
+
+        ctx.restore()
+      }
+
+      renderBrain(
+        [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
+        [-162, -285, 162, -4], gridB, 0
+      )
+      renderBrain(
+        [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
+        [-440, -68, -92, 268], gridC, -1
+      )
+      renderBrain(
+        [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
+        [92, -68, 440, 268], gridM, 1
+      )
     }
   }
 
@@ -819,99 +943,110 @@ Item {
           anchors.bottom: lowerDock.top
           anchors.bottomMargin: 10
 
-          IreulMagiCanvas {
-            id: magiCanvas
+          // Layer 1: Static VLSI silicon base + double-rail amber bus conduits (0% ongoing CPU)
+          MagiSiliconBaseCanvas {
             anchors.fill: parent
             voteB: root.balthasarVote
             voteC: root.casperVote
             voteM: root.melchiorVote
-            loadB: root.balthasarLoad
-            loadC: root.casperLoad
-            loadM: root.melchiorLoad
-            metaB: "MEM " + root.memPct.toFixed(0) + "%  DSK " + root.diskPct + "%"
-            metaC: root.casperMetaText
-            metaM: "CPU " + Math.round(root.cpuPct) + "%  " + root.tempC + "°C"
-            virusTick: root.virusTick
             focusNode: root.activeBusLeg
           }
 
-          // GPU-composited fast micro crimson corruption flicker + CRT distortion tear bars
+          // Layer 2: Real 5-state 2D cellular-automaton Ireul percolation + firewall sparks
+          IreulCellularCanvas {
+            anchors.fill: parent
+            tick: root.virusTick
+            pulseLeg: root.pendingPulseLeg
+            voteB: root.balthasarVote
+            voteC: root.casperVote
+            voteM: root.melchiorVote
+            targetB: Math.max(0.18, Math.min(0.82, 0.16 + root.balthasarLoad * 0.58))
+            targetC: !root.netOk ? 0.90 : Math.max(0.15, Math.min(0.82, 0.14 + root.casperLoad * 0.45 + root.fleetOfflineCount * 0.08))
+            targetM: Math.max(0.18, Math.min(0.82, 0.16 + root.melchiorLoad * 0.62))
+          }
+
+          // Layer 3: Crisp dark cyan-framed MAGI nameplates positioned cleanly away from the breach ports
           Item {
-            id: microCorruptionOverlay
+            id: magiNameplates
             anchors.fill: parent
             readonly property real u: Math.min(width / 1180, height / 620)
             readonly property real cx: width / 2
             readonly property real cy: height / 2 + 6
-            readonly property var glitchSlots: [
-              // BALTHASAR·2 (6 safe interior slots)
-              { vx: -115, vy: -248 }, { vx: 75, vy: -235 }, { vx: -118, vy: -175 },
-              { vx: 112, vy: -170 }, { vx: -85, vy: -95 }, { vx: 65, vy: -102 },
-              // CASPER·3 (7 safe interior slots)
-              { vx: -395, vy: -28 }, { vx: -245, vy: -25 }, { vx: -375, vy: 50 },
-              { vx: -205, vy: 45 }, { vx: -385, vy: 190 }, { vx: -275, vy: 222 }, { vx: -165, vy: 205 },
-              // MELCHIOR·1 (7 safe interior slots)
-              { vx: 235, vy: -22 }, { vx: 375, vy: -28 }, { vx: 195, vy: 48 },
-              { vx: 380, vy: 42 }, { vx: 162, vy: 202 }, { vx: 280, vy: 224 }, { vx: 372, vy: 188 }
-            ]
 
-            Repeater {
-              model: microCorruptionOverlay.glitchSlots.length
-              Rectangle {
-                id: glitchRect
-                required property int index
-                readonly property var slot: microCorruptionOverlay.glitchSlots[index]
-                readonly property real jx: (Math.sin(root.virusTick * 2.3 + index * 3.7) * 0.5) * 42
-                readonly property real jy: (Math.cos(root.virusTick * 1.8 + index * 2.9) * 0.5) * 26
-                width: Math.max(8, (10 + (index % 4) * 8) * microCorruptionOverlay.u)
-                height: Math.max(3, (3 + (index % 3) * 3) * microCorruptionOverlay.u)
-                x: microCorruptionOverlay.cx + (slot.vx + jx) * microCorruptionOverlay.u - width / 2
-                y: microCorruptionOverlay.cy + (slot.vy + jy) * microCorruptionOverlay.u - height / 2
-                color: (index % 4 === 0) ? "#FF2A1F" : ((index % 4 === 1) ? "#C80010" : ((index % 4 === 2) ? "#FF6B47" : "#000000"))
-                border.color: "#000000"
-                border.width: 1
-                opacity: 0.0
-
-                SequentialAnimation on opacity {
-                  running: root.evaActive
-                  loops: Animation.Infinite
-                  PauseAnimation { duration: 160 + ((glitchRect.index * 197) % 520) }
-                  NumberAnimation { to: 0.95; duration: 28 }
-                  NumberAnimation { to: 0.15; duration: 35 }
-                  NumberAnimation { to: 0.98; duration: 55 }
-                  NumberAnimation { to: 0.0; duration: 30 }
+            // BALTHASAR·2 (top area, leaving lower port open for upward percolation)
+            Rectangle {
+              x: magiNameplates.cx - width / 2
+              y: magiNameplates.cy - 216 * magiNameplates.u - height / 2
+              width: balthCol.implicitWidth + 24 * magiNameplates.u
+              height: balthCol.implicitHeight + 12 * magiNameplates.u
+              color: "#EB051420"
+              border.color: root.balthasarVote === "REJECT" ? "#FF3B1F" : "#4AB3E2"
+              border.width: 1
+              Column {
+                id: balthCol
+                anchors.centerIn: parent
+                spacing: 2
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: "BALTHASAR·2"
+                  color: "#FFB347"; font.family: root.fontSans; font.pixelSize: Math.max(15, Math.round(23 * magiNameplates.u)); font.weight: Font.Black; font.letterSpacing: 1.5
+                }
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: "MEM " + root.memPct.toFixed(0) + "%  ·  DSK " + root.diskPct + "%"
+                  color: "#A8E6FF"; font.family: root.fontSans; font.pixelSize: Math.max(9, Math.round(11 * magiNameplates.u)); font.weight: Font.Bold; font.letterSpacing: 1.0
                 }
               }
             }
 
-            // 3 razor-thin horizontal CRT distortion tear bars (1 per monolith)
-            Repeater {
-              model: [
-                { bx: 0, by0: -255, spanY: 165, baseW: 96, col: "#FF3B1F" },
-                { bx: -270, by0: -25, spanY: 225, baseW: 118, col: "#4AB3E2" },
-                { bx: 270, by0: -25, spanY: 225, baseW: 118, col: "#000000" }
-              ]
-              Rectangle {
-                id: tearBar
-                required property int index
-                required property var modelData
-                readonly property real dy: ((Math.sin(root.virusTick * 3.1 + index * 2.4) * 0.5 + 0.5) * modelData.spanY)
-                readonly property real dx: (Math.cos(root.virusTick * 2.7 + index * 1.9) * 32)
-                width: Math.max(40, modelData.baseW * microCorruptionOverlay.u)
-                height: Math.max(2, (2 + (index % 2) * 2) * microCorruptionOverlay.u)
-                x: microCorruptionOverlay.cx + (modelData.bx + dx) * microCorruptionOverlay.u - width / 2
-                y: microCorruptionOverlay.cy + (modelData.by0 + dy) * microCorruptionOverlay.u - height / 2
-                color: (root.virusTick + index) % 3 === 0 ? "#FF2A1F" : modelData.col
-                opacity: 0.0
+            // CASPER·3 (outer-left quiet zone, leaving inner-right port open)
+            Rectangle {
+              x: magiNameplates.cx - 310 * magiNameplates.u - width / 2
+              y: magiNameplates.cy + 106 * magiNameplates.u - height / 2
+              width: caspCol.implicitWidth + 24 * magiNameplates.u
+              height: caspCol.implicitHeight + 12 * magiNameplates.u
+              color: "#EB051420"
+              border.color: root.casperVote === "REJECT" ? "#FF3B1F" : "#4AB3E2"
+              border.width: 1
+              Column {
+                id: caspCol
+                anchors.centerIn: parent
+                spacing: 2
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: "CASPER·3"
+                  color: "#FFB347"; font.family: root.fontSans; font.pixelSize: Math.max(15, Math.round(23 * magiNameplates.u)); font.weight: Font.Black; font.letterSpacing: 1.5
+                }
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: root.casperMetaText
+                  color: root.netOk ? "#A8E6FF" : "#FF5C54"; font.family: root.fontSans; font.pixelSize: Math.max(9, Math.round(10.5 * magiNameplates.u)); font.weight: Font.Bold; font.letterSpacing: 0.8
+                }
+              }
+            }
 
-                SequentialAnimation on opacity {
-                  running: root.evaActive
-                  loops: Animation.Infinite
-                  PauseAnimation { duration: 1100 + tearBar.index * 430 }
-                  NumberAnimation { to: 0.90; duration: 22 }
-                  NumberAnimation { to: 0.0; duration: 48 }
-                  PauseAnimation { duration: 90 }
-                  NumberAnimation { to: 0.72; duration: 18 }
-                  NumberAnimation { to: 0.0; duration: 42 }
+            // MELCHIOR·1 (outer-right quiet zone, leaving inner-left port open)
+            Rectangle {
+              x: magiNameplates.cx + 310 * magiNameplates.u - width / 2
+              y: magiNameplates.cy + 106 * magiNameplates.u - height / 2
+              width: melchCol.implicitWidth + 24 * magiNameplates.u
+              height: melchCol.implicitHeight + 12 * magiNameplates.u
+              color: "#EB051420"
+              border.color: root.melchiorVote === "REJECT" ? "#FF3B1F" : "#4AB3E2"
+              border.width: 1
+              Column {
+                id: melchCol
+                anchors.centerIn: parent
+                spacing: 2
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: "MELCHIOR·1"
+                  color: "#FFB347"; font.family: root.fontSans; font.pixelSize: Math.max(15, Math.round(23 * magiNameplates.u)); font.weight: Font.Black; font.letterSpacing: 1.5
+                }
+                Text {
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  textFormat: Text.PlainText; text: "CPU " + Math.round(root.cpuPct) + "%  ·  " + root.tempC + "°C"
+                  color: "#A8E6FF"; font.family: root.fontSans; font.pixelSize: Math.max(9, Math.round(11 * magiNameplates.u)); font.weight: Font.Bold; font.letterSpacing: 1.0
                 }
               }
             }
@@ -1281,64 +1416,71 @@ Item {
 
             Item { width: 1; height: 8 }
 
-            // Compact live ERR_LOG feed (failed systemd units + recent journal err entries)
-            Column {
+            // Compact live ERR_LOG feed tucked cleanly in right black margin (zero MELCHIOR overlap)
+            Item {
               width: parent.width
-              spacing: 4
+              height: errCol.implicitHeight
 
-              Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
-              Item { width: 1; height: 2 }
+              Column {
+                id: errCol
+                anchors.right: parent.right
+                width: 170
+                spacing: 4
 
-              Item {
-                width: parent.width
-                height: 15
-                Text {
-                  anchors.left: parent.left
-                  anchors.verticalCenter: parent.verticalCenter
-                  textFormat: Text.PlainText
-                  text: "ERR_LOG · 60M"
-                  color: root.colAmber
-                  font.family: root.fontSans
-                  font.pixelSize: 11
-                  font.weight: Font.Black
-                  font.letterSpacing: 1.2
+                Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
+                Item { width: 1; height: 2 }
+
+                Item {
+                  width: parent.width
+                  height: 15
+                  Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: "ERR_LOG"
+                    color: root.colAmber
+                    font.family: root.fontSans
+                    font.pixelSize: 11
+                    font.weight: Font.Black
+                    font.letterSpacing: 1.2
+                  }
+                  Text {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: root.errLogs.length === 0 ? "0 ERR" : (root.errLogs.length + " FAULT")
+                    color: root.errLogs.length === 0 ? root.colGreen : root.colMagiBorder
+                    font.family: root.fontSans
+                    font.pixelSize: 10
+                    font.weight: Font.Black
+                  }
                 }
-                Text {
-                  anchors.right: parent.right
-                  anchors.verticalCenter: parent.verticalCenter
-                  textFormat: Text.PlainText
-                  text: root.errLogs.length === 0 ? "0 ERR" : (root.errLogs.length + " FAULT")
-                  color: root.errLogs.length === 0 ? root.colGreen : root.colMagiBorder
-                  font.family: root.fontSans
-                  font.pixelSize: 10
-                  font.weight: Font.Black
-                }
-              }
 
-              Text {
-                visible: root.errLogs.length === 0
-                width: parent.width
-                textFormat: Text.PlainText
-                text: "0 FAULTS · LOG CLEAN"
-                color: root.colTealRule
-                font.family: root.fontSans
-                font.pixelSize: 10
-                font.weight: Font.Bold
-                font.letterSpacing: 0.8
-              }
-
-              Repeater {
-                model: root.errLogs
                 Text {
-                  required property string modelData
+                  visible: root.errLogs.length === 0
                   width: parent.width
                   textFormat: Text.PlainText
-                  text: modelData
-                  elide: Text.ElideRight
-                  color: modelData.indexOf("FAIL ") === 0 ? "#FF5C54" : root.colAmberBright
+                  text: "0 FAULTS · CLEAN"
+                  color: root.colTealRule
                   font.family: root.fontSans
                   font.pixelSize: 10
                   font.weight: Font.Bold
+                  font.letterSpacing: 0.7
+                }
+
+                Repeater {
+                  model: root.errLogs
+                  Text {
+                    required property string modelData
+                    width: parent.width
+                    textFormat: Text.PlainText
+                    text: modelData
+                    elide: Text.ElideRight
+                    color: modelData.indexOf("FAIL ") === 0 ? "#FF5C54" : root.colAmberBright
+                    font.family: root.fontSans
+                    font.pixelSize: 9
+                    font.weight: Font.Bold
+                  }
                 }
               }
             }

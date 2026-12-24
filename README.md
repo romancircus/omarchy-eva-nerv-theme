@@ -1,10 +1,10 @@
-# EVA-NERV v4.3 (`IREUL`) for Omarchy
+# EVA-NERV v5.0 (`IREUL`) for Omarchy
 
-A living, zero-noise *Neon Genesis Evangelion* Episode 13 (`使徒、侵入` / *"Lilliputian Hitcher"*) CRT theme and live Quickshell MAGI telemetry HUD for [Omarchy](https://omarchy.org).
+A living, zero-noise *Neon Genesis Evangelion* Episode 13 (`使徒、侵入` / *"Lilliputian Hitcher"*) CRT theme and **real cellular-automaton MAGI telemetry HUD** for [Omarchy](https://omarchy.org).
 
-![EVA-NERV v4.3 IREUL Preview](preview.png)
+![EVA-NERV v5.0 IREUL Preview](preview.png)
 
-Built for focused terminal work, multi-agent coding, and battery efficiency: pure `#000000` CRT void, phosphor amber-orange foreground (`#ff9d2e`), sharp `0px` geometry, translucent terminals that reveal the live MAGI backdrop, zero compositor blur, zero drop shadows, and authentic Episode 13 subsystem terminology mapped 100% to real live telemetry.
+Built for focused terminal work and authentic 1995 Gainax CRT aesthetics: pure `#000000` void, luminous dark-navy VLSI microprocessor silicon monoliths, a real 5-state 2D cellular-automaton Ireul infection battling MAGI firewall sparks in real time, phosphor amber-orange terminals (`#ff9d2e`), sharp `0px` geometry, zero compositor blur, and zero drop shadows.
 
 ## What Is Included
 
@@ -13,32 +13,26 @@ Built for focused terminal work, multi-agent coding, and battery efficiency: pur
 - **`alacritty.toml`** — Matching translucent CRT terminal (`opacity = 0.78`).
 - **`hyprland.lua`** — `2px` amber active borders, `0px` corners, blur disabled, shadows disabled, and theme-scoped terminal opacity (`0.85 0.78 override`).
 - **`shell.toml`** — Opaque `#000000` top bar, crisp amber popups, launcher, menus, and lock screen.
-- **`btop.theme`** — Matching CRT telemetry colors for `btop`.
-- **`chromium.theme`** — Pure black chrome (`0,0,0`).
-- **`t3code.json`** — Matching pure-black NERV theme for T3 Code with `0px` corners and tabular numerals.
-- **`fleet.example.json`** — Sample config for the optional Tailscale fleet health monitor (see below).
-- **`backgrounds/`** — 3 fresh text-free Episode 13 wallpapers (`2560×1440` landscape + `1440×2560` portrait twins):
+- **`btop.theme` / `chromium.theme` / `t3code.json`** — Coordinated CRT palettes across system monitor, browser chrome, and T3 Code.
+- **`fleet.example.json`** — Abstracted config template for the optional Tailscale fleet health monitor.
+- **`backgrounds/`** — 3 text-free Episode 13 wallpapers (`2560×1440` landscape + `1440×2560` portrait twins):
   1. `1-ireul-magi-breach.jpg` — CRT MAGI triad with crimson/black digital-virus fracture clusters
   2. `2-ireul-at-field-fracture.jpg` — Nested crimson hexagonal A.T. Field cluster & tactical reticle
-  3. `3-pribnow-box-monoliths.jpg` — Dark underground Central Dogma / Pribnow Box server monoliths
+  3. `3-pribnow-box-monoliths.jpg` — Underground Central Dogma / Pribnow Box server monoliths
 
 ### Theme-Gated Quickshell Plugins (`plugins/`)
 Both plugins automatically hide and pause all timers when you switch to any theme other than `eva-nerv`.
 
-1. **`ireul.eva-deck`** — Full-screen live Episode 13 MAGI backdrop rendered on the wallpaper layer:
-   - **Living MAGI triad:** Sequential 3-node bus packet transfers (`CASPER·3 → MELCHIOR·1 → BALTHASAR·2`), roaming connected Ireul viral colonies, jumping grid-snapped satellite clusters, 20 rapid staccato micro crimson corruption flicker cells, and 3 razor-thin horizontal CRT distortion tear bars (zero `shadowBlur`).
-   - **3 real telemetry pillars:** `BALTHASAR·2` (Memory & Disk), `CASPER·3` (Internet & Tailscale/VPN Mesh), and `MELCHIOR·1` (CPU & Thermals).
-   - **Top-left (`提訴`):** `IREUL` live dot, `LINK_SYS` (Wi-Fi/wired/lost), `TAILSCALE_SYS` (`ON`/`OFF`, gracefully adapting to `VPN_SYS` or `MESH_SYS : DIRECT`), `EX_MODE` (`OFF` battery + live watts / `ON` AC), and dynamic `PRIORITY` (`C → B → A → AA → AAA` + 1-min load).
-   - **Optional `FLEET_SYS`:** Automatically appears beneath `提訴` when `~/.config/omarchy/eva-nerv-fleet.json` is configured, showing live Tailscale online/offline status for your own machines.
-   - **Top-right (`決議`):** Double-framed stamp (`可決` / `審議中` / `侵入`), `PATTERN` readout (`NOMINAL`, `TAILSCALE OFF`, `HIGH CPU`, etc.), live `M·01 / B·02 / C·03` consensus vote tiles, and a compact live **`ERR_LOG · 60M`** feed showing failed systemd units and recent error journal entries.
-   - **Bottom dock:** Node-tagged LED meters (`CPU · M01`, `MEM · B02`, `TEMP · M01`, `DISK · B02`) and a real rolling **2-minute CPU + Memory history graph** (`波形記録 · 2M`, updated every 4 seconds).
-2. **`ireul.eva-bar`** — Compact `0px` top-bar telemetry pill (`IREUL | CPU % · RAM % | 活動限界 HH:MM · Watts (Battery %)`) with a clickable zero-noise control deck popup featuring a slanted 7-segment power readout, mini MAGI triad, and 2-minute history chart.
+1. **`ireul.eva-deck`** — Layered Episode 13 living MAGI backdrop:
+   - **Static VLSI silicon layer (`0%` idle CPU):** Distinct crops of `magi_silicon_dark.jpg` inside `BALTHASAR·2`, `CASPER·3`, and `MELCHIOR·1`, framed by double-rail amber bus conduits and the central `MAGI` triangle.
+   - **Real 5-state 2D cellular-automaton Ireul simulation:** Runs live across `36 × 26` cell grids per brain (`~4 FPS` @ `240ms`, zero `shadowBlur`): healthy silicon (`0`), blazing active frontier (`1`), stepped crimson infection (`2`), hollowed-out pitch-black necrotic core (`3`), and white-cyan **firewall counter-attack cross-sparks** (`4`) fighting back to restore cells! Breach bursts fire from the central ports whenever the sequential 3-node bus packet arrives, balancing dynamically against real load.
+   - **3 real telemetry pillars:** `BALTHASAR·2` (Memory & Disk), `CASPER·3` (Internet & Tailscale/VPN Mesh), and `MELCHIOR·1` (CPU & Thermals) with dark cyan-framed nameplates.
+   - **Top-left (`提訴`):** `IREUL` live dot, `LINK_SYS`, `TAILSCALE_SYS` (adapts to `VPN_SYS` / `MESH_SYS : DIRECT`), `EX_MODE` (battery watts / AC), dynamic `PRIORITY` (`C → AAA` + 1-min load), and optional `FLEET_SYS`.
+   - **Top-right (`決議`):** Double-framed stamp (`可決` / `審議中` / `侵入`), `PATTERN` readout, live `M·01 / B·02 / C·03` consensus vote tiles, and compact live **`ERR_LOG`** feed (failed systemd units + recent error journal entries).
+   - **Bottom dock:** Node-tagged LED meters (`CPU · M01`, `MEM · B02`, `TEMP · M01`, `DISK · B02`) and a real rolling **2-minute CPU + Memory history graph** (`波形記録 · 2M`).
+2. **`ireul.eva-bar`** — Compact `0px` top-bar telemetry pill (`IREUL | CPU % · RAM % | 活動限界 HH:MM · Watts (Battery %)`) with a clickable zero-noise control deck popup.
 
 ## Quick Install
-
-### Option 1: Full Experience (Recommended)
-
-Clone into a permanent directory and run `./install.sh`. Symlinking tells Omarchy this is your own local working copy so it preserves `hyprland.lua` and `alacritty.toml` instead of stripping executable configs from a raw git clone.
 
 ```bash
 git clone https://github.com/romancircus/omarchy-eva-nerv-theme.git ~/.local/share/omarchy-eva-nerv-theme
@@ -46,63 +40,31 @@ cd ~/.local/share/omarchy-eva-nerv-theme
 ./install.sh --apply
 ```
 
-Install flags:
-- `--theme-only` — Link only the theme files (skip `ireul.eva-deck` and `ireul.eva-bar` plugins).
-- `--apply` — Immediately run `omarchy theme set eva-nerv` after installing.
+Install flags: `--theme-only` (skip plugins), `--apply` (activate immediately).
 
-### Option 2: Colors & Wallpapers Only
-
-```bash
-omarchy theme install https://github.com/romancircus/omarchy-eva-nerv-theme.git
-```
-
-> **Note:** Omarchy's security sandbox intentionally omits `.lua` files and terminal configs (such as `hyprland.lua` and `alacritty.toml`) when installing directly via `omarchy theme install`, and does not install Quickshell plugins. Use Option 1 for CRT translucency and the live MAGI HUD.
+> **Colors & wallpapers only:** `omarchy theme install https://github.com/romancircus/omarchy-eva-nerv-theme.git` (note: Omarchy omits `.lua`, terminal configs, and plugins on direct git installs — use `./install.sh` for the complete experience).
 
 ## Optional: Private Tailscale Fleet Monitor (`FLEET_SYS`)
 
-No hostnames are hardcoded in this repository. To monitor your own Tailscale fleet on the left panel, copy `fleet.example.json` to `~/.config/omarchy/eva-nerv-fleet.json` and edit the regex match rules for your machines:
+No personal hostnames are hardcoded in this repository. Copy `fleet.example.json` to `~/.config/omarchy/eva-nerv-fleet.json` and edit the regex rules for your Tailscale machines:
 
 ```bash
 cp ~/.local/share/omarchy-eva-nerv-theme/fleet.example.json ~/.config/omarchy/eva-nerv-fleet.json
 ```
 
-If that file does not exist (or Tailscale is not installed), `FLEET_SYS` stays completely hidden.
+When absent (or if Tailscale is not installed), `FLEET_SYS` hides automatically.
 
-## Recommended Fonts (Arch Linux)
+## Recommended Fonts & Rollback
 
 ```bash
 sudo pacman -S ttf-liberation noto-fonts-cjk
 ```
 
-- **`Liberation Sans`** — Clean Helvetica-metric display type for English labels and MAGI node titles.
-- **`Noto Serif CJK JP`** — Bold Mincho/serif glyphs condensed horizontally for the Matisse-EB NERV title cards (`提訴`, `決議`, `可決`, `波形記録`).
-
-## T3 Code Note
-
-`t3code.json` is included and synced automatically by Omarchy when switching to `eva-nerv`. If you connect T3 Code to a remote environment, select **EVA-NERV** manually in **Settings → Appearance** on that client.
-
-## Notes on TrueColor Terminal Apps
-
-Alacritty's 16-color ANSI palette replaces royal blue and neon purple with phosphor gold-amber and vermilion-orange. CLI tools that emit hardcoded **24-bit TrueColor RGB** escape sequences bypass the ANSI palette and will still show their own colors.
-
-## Rollback & Uninstall
-
-Switch back to any other theme first (the Quickshell plugins immediately go hidden and idle):
-
-```bash
-omarchy theme set <your-theme>
-```
-
-To remove the theme and plugin symlinks cleanly:
-
-```bash
-cd ~/.local/share/omarchy-eva-nerv-theme
-./uninstall.sh
-```
+Switch away with `omarchy theme set <your-theme>`, or remove symlinks via `./uninstall.sh`.
 
 ## Design & Performance Notes
 
-Read [docs/DESIGN.md](docs/DESIGN.md) for the visual rationale, diegetic NERV terminology mapping, Wayland/Quickshell CPU optimization breakdown, and privacy-clean config design.
+Read [docs/DESIGN.md](docs/DESIGN.md) for the cellular-automaton algorithm rules, diegetic NERV terminology table, Wayland/Quickshell performance benchmarks, and privacy-clean config design.
 
 ## Credits & License
 
