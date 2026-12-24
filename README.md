@@ -1,8 +1,8 @@
-# EVA-NERV v5.2 (`IREUL`) for Omarchy
+# EVA-NERV v5.3 (`IREUL`) for Omarchy
 
 A grim, industrial *Neon Genesis Evangelion* Episode 13 (`使徒、侵入` / *"Lilliputian Hitcher"*) 1995 CRT theme and live Quickshell MAGI telemetry HUD for [Omarchy](https://omarchy.org).
 
-![EVA-NERV v5.2 IREUL Preview](preview.png)
+![EVA-NERV v5.3 IREUL Preview](preview.png)
 
 Built with a restrained, desaturated military CRT palette — pure `#000000` void, burnt NERV amber (`#E07200`), gunmetal steel-blue monoliths (`#1E556E`), dried-blood crimson (`#8F080C`), dark industrial teal rules (`#1B7D5D`), unified amber LED meters, `0px` sharp geometry, zero compositor blur, and zero drop shadows.
 
@@ -24,8 +24,10 @@ Built with a restrained, desaturated military CRT palette — pure `#000000` voi
 Both plugins automatically hide and pause all timers when you switch to any theme other than `eva-nerv`.
 
 1. **`ireul.eva-deck`** — Full-screen grim industrial Episode 13 MAGI backdrop:
-   - **Cohesive 2D architectural percolation algorithm:** Runs a real `16 × 24` anisotropic percolation grid per monolith (`750ms` calm tick, zero `shadowBlur`) fused via a 3-pass cel renderer (`#000000` silhouette → dried-blood crimson `#8F080C` → sparse bold `#000000` interior core voids). Driven by real load across `BALTHASAR·2` (Memory & Disk), `CASPER·3` (Internet & Tailscale/VPN Mesh), and `MELCHIOR·1` (CPU & Thermals).
-   - **Sequential 3-node bus circuit:** Amber/crimson packets loop `CASPER·3 → MELCHIOR·1 → BALTHASAR·2 → CASPER·3`, triggering breach pulses on arrival.
+   - **Hybrid Ireul corruption engine (`IreulHybridMagiCanvas`, `450ms` tick, zero `shadowBlur`):**
+     - **Organic Bio-Circuit Veins:** Seeded recursive capillary vein trees in dried-blood crimson (`#8F080C`) and pitch-black (`#000000`) creeping outward from each monolith's bus port, surging with real load and bus arrivals.
+     - **CRT Sync-Tear Gashes & Live Hex Dumps:** Unclipped horizontal tear gashes slicing across the steel-blue slabs and bleeding into the black void with shifted scanline slivers, razor crimson static streaks, and live-mutating hex memory dumps driven by CPU, RAM, temperature, and error counts (`0x80E8`, `ADDR_FAULT 0x0013`, `0x4B2C: CORRUPT`, `SYS_ALARM`).
+   - **Sequential 3-node bus circuit:** Amber/crimson packets loop `CASPER·3 → MELCHIOR·1 → BALTHASAR·2 → CASPER·3`.
    - **Top-left (`提訴`):** `IREUL` live dot, `LINK_SYS`, `TAILSCALE_SYS` (adapts to `VPN_SYS` / `MESH_SYS : DIRECT`), `EX_MODE` (battery watts / AC), dynamic `PRIORITY` (`C → AAA` + 1-min load), and optional `FLEET_SYS`.
    - **Top-right (`決議`):** Double-framed stamp (`可決` / `審議中` / `侵入`), `PATTERN` readout, recessed military `M·01 / B·02 / C·03` consensus switches, and clean-margin **`ERR_LOG`** feed (failed systemd units + recent error journal entries).
    - **Bottom dock:** Unified burnt-amber LED meters (`CPU · M01`, `MEM · B02`, `TEMP · M01`, `DISK · B02`) and a real rolling **2-minute CPU + Memory history graph** (`波形記録 · 2M`).
@@ -63,6 +65,6 @@ Switch away with `omarchy theme set <your-theme>`, or remove symlinks via `./uni
 
 ## Design Notes & Credits
 
-- Read [docs/DESIGN.md](docs/DESIGN.md) for the Episode 13 palette rationale, percolation algorithm rules, and privacy-clean config design.
+- Read [docs/DESIGN.md](docs/DESIGN.md) for the Episode 13 hybrid visual architecture, palette specs, and privacy-clean config design.
 - **MIT License** — see [LICENSE](LICENSE).
 - Inspired by *Neon Genesis Evangelion* Episode 13 (*"Lilliputian Hitcher"* / `使徒、侵入`), Studio Gainax / khara, and **EVA-UI** by Soham Waychal (MIT License).

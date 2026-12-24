@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ireul.eva-deck",
   "name": "EVA-NERV IREUL Backdrop",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "author": "romancircus",
-  "description": "Theme-gated grim industrial 1995 Episode 13 MAGI backdrop (burnt CRT amber, steel-blue slabs, dried-blood crimson percolation, unified amber LEDs), sequential 3-node bus transfers, diegetic NERV telemetry, optional Tailscale fleet monitor, live error log, and rolling 2-minute CPU/memory history.",
+  "description": "Theme-gated 1995 Episode 13 MAGI backdrop combining recursive Ireul bio-circuit vein corrosion and horizontal CRT sync-tear gashes with live hex-dump injection, keeping the grim industrial military CRT palette, sequential 3-node bus circuit, optional Tailscale fleet monitor, live error log, and rolling 2-minute CPU/memory history.",
   "kinds": [
     "service"
   ],

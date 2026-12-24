@@ -287,9 +287,9 @@ Item {
     }
   }
 
-  // Deliberate 750ms architectural percolation tick (low battery draw, zero shadowBlur)
+  // Snappy 450ms hybrid vein-pulse & live CRT hex-dump mutation tick (zero shadowBlur)
   Timer {
-    interval: 750
+    interval: 450
     running: root.evaActive
     repeat: true
     onTriggered: root.virusTick = (root.virusTick + 1) % 100000
@@ -395,16 +395,20 @@ Item {
     }
   }
 
-  // Authentic 1995 Episode 13 ("Ireul_Hacking_Magi.jpg") MAGI Stage
-  // Flat ice-cyan monoliths, 3 single amber bus bars, floating amber MAGI,
-  // knocked-out pure black labels, and real 2D anisotropic horizontal-strip percolation!
-  component IreulAnimeMagiCanvas: Canvas {
+  // v5.3 Option 1 + Option 2 Hybrid Episode 13 MAGI Stage (zero shadowBlur)
+  // - Option 2: Algorithmic recursive pitch-black & dried-blood crimson bio-circuit vein corrosion
+  // - Option 1: Horizontal CRT sync-tear gashes with shifted scanline slivers & live crimson hex dumps
+  component IreulHybridMagiCanvas: Canvas {
     property int tick: 0
     property int pulseLeg: -1
     property int focusNode: 0
-    property real targetB: 0.34
-    property real targetC: 0.20
-    property real targetM: 0.30
+    property real loadB: 0.30
+    property real loadC: 0.15
+    property real loadM: 0.25
+    property int cpuInt: 5
+    property int memInt: 30
+    property int tempInt: 40
+    property int errCount: 0
     property string voteB: "AGREE"
     property string voteC: "AGREE"
     property string voteM: "AGREE"
@@ -412,146 +416,99 @@ Item {
     property string metaC: ""
     property string metaM: ""
 
-    // Coarse architectural stepped grid (16 cols x 24 rows — NO zebra stripes!)
-    readonly property int cols: 16
-    readonly property int rows: 24
-    property var gridB: []
-    property var gridC: []
-    property var gridM: []
-    property bool initialized: false
+    property real curReachB: 0.56
+    property real curReachC: 0.50
+    property real curReachM: 0.52
+    property real surgeB: 0.0
+    property real surgeC: 0.0
+    property real surgeM: 0.0
 
-    function seedStrip(grid, pc, pr, spanX, spanY) {
-      for (var dr = -spanY; dr <= spanY; dr++) {
-        var r = pr + dr
-        if (r < 0 || r >= rows) continue
-        var halfW = Math.max(1, Math.round(spanX * (1.0 - Math.abs(dr) / (spanY + 1.5))))
-        for (var dc = -halfW; dc <= halfW; dc++) {
-          var c = pc + dc
-          if (c < 0 || c >= cols) continue
-          var idx = r * cols + c
-          if (grid[idx] === 0) grid[idx] = 1
-        }
+    property var treeB: []
+    property var treeC: []
+    property var treeM: []
+
+    function makeRng(seed) {
+      var s = seed >>> 0
+      return function() {
+        s = (s + 0x6D2B79F5) >>> 0
+        var t = Math.imul(s ^ (s >>> 15), 1 | s)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
       }
-      if (pc >= 0 && pc < cols && pr >= 0 && pr < rows) grid[pr * cols + pc] = 1
     }
 
-    function stepAnimeGrid(grid, targetRatio, pc, pr, inject, isReject) {
-      var total = cols * rows
-      var next = grid.slice()
-      var infected = 0
-      for (var i = 0; i < total; i++) {
-        if (grid[i] >= 1) infected++
-      }
-      var curRatio = infected / total
-      var effTarget = isReject ? 0.94 : targetRatio
-      var pressure = effTarget - curRatio
+    // Build jagged organic branching capillary vein tree anchored at a MAGI bus port
+    function buildVeinTree(seed, rootX, rootY, baseAngle, spreadAngle, baseLen, maxDepth, trunks) {
+      var rng = makeRng(seed)
+      var segs = []
 
-      var pH = Math.max(0.05, Math.min(0.36, 0.14 + pressure * 0.65))
-      var pV = pH / 2.6
-      var pRetract = Math.max(0.05, Math.min(0.40, 0.15 - pressure * 0.68))
-
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          var idx = r * cols + c
-          var st = grid[idx]
-
-          var lfOcc = (c > 0) && (grid[idx - 1] >= 1)
-          var rtOcc = (c < cols - 1) && (grid[idx + 1] >= 1)
-          var upOcc = (r > 0) && (grid[idx - cols] >= 1)
-          var dnOcc = (r < rows - 1) && (grid[idx + cols] >= 1)
-          var occCount = (lfOcc ? 1 : 0) + (rtOcc ? 1 : 0) + (upOcc ? 1 : 0) + (dnOcc ? 1 : 0)
-          var hTouch = lfOcc || rtOcc
-          var vTouch = upOcc || dnOcc
-
-          if (st === 3) {
-            next[idx] = 1
-          } else if (st === 0) {
-            if (hTouch && Math.random() < pH) {
-              next[idx] = 3
-            } else if (vTouch && !hTouch && Math.random() < pV) {
-              next[idx] = 3
-            }
-          } else if (st === 1) {
-            // Only retract exposed outer tips so viral mass stays architectural & connected
-            if ((!lfOcc || !rtOcc) && occCount <= 2 && Math.random() < pRetract) {
-              next[idx] = 0
-            }
-          } else if (st === 2) {
-            if (occCount < 4) next[idx] = 1
+      function grow(x, y, ang, len, depth, dist) {
+        if (depth <= 0 || segs.length >= 230) return
+        var steps = depth >= 4 ? 3 : 2
+        var cx = x, cy = y, ca = ang
+        var dAccum = dist
+        for (var k = 0; k < steps; k++) {
+          var stepLen = (len / steps) * (0.78 + rng() * 0.44)
+          // Subtle jagged biological kink along circuit lines
+          ca += (rng() - 0.5) * (depth >= 4 ? 0.34 : 0.52)
+          var nx = cx + Math.cos(ca) * stepLen
+          var ny = cy + Math.sin(ca) * stepLen
+          dAccum += stepLen
+          segs.push({ x1: cx, y1: cy, x2: nx, y2: ny, depth: depth, dist: dAccum })
+          cx = nx; cy = ny
+          // Occasional mid-branch lateral capillary
+          if (depth >= 3 && rng() < 0.36 && segs.length < 230) {
+            var side = rng() < 0.5 ? -1 : 1
+            grow(cx, cy, ca + side * (0.42 + rng() * 0.55), len * 0.60, depth - 2, dAccum)
           }
+        }
+        var kids = depth >= 4 ? 2 : (rng() < 0.72 ? 2 : 1)
+        for (var b = 0; b < kids; b++) {
+          var dir = kids === 2 ? (b === 0 ? -1 : 1) : (rng() < 0.5 ? -1 : 1)
+          var childAng = ca + dir * (0.28 + rng() * 0.58)
+          grow(cx, cy, childAng, len * (0.64 + rng() * 0.20), depth - 1, dAccum)
         }
       }
 
-      // Carve ONLY 2-4 sparse bold rectangular black core voids inside solid 2x2 regions (NO zebra stripes!)
-      for (var vr = 1; vr < rows - 2; vr++) {
-        for (var vc = 1; vc < cols - 2; vc++) {
-          var vi = vr * cols + vc
-          var isSolid2x2 = next[vi] === 1 && next[vi + 1] === 1 && next[vi + cols] === 1 && next[vi + cols + 1] === 1
-          if (isSolid2x2) {
-            var h = Math.abs(Math.sin(vc * 19.3 + vr * 41.7))
-            if (h > 0.92) {
-              next[vi] = 2
-              if (h > 0.96) next[vi + 1] = 2
-            }
-          }
-        }
+      for (var t = 0; t < trunks; t++) {
+        var frac = trunks === 1 ? 0 : (t / (trunks - 1) - 0.5)
+        var a0 = baseAngle + frac * spreadAngle + (rng() - 0.5) * 0.14
+        grow(rootX + frac * 18, rootY, a0, baseLen * (0.85 + rng() * 0.35), maxDepth, 0)
       }
-
-      if (inject) {
-        var yr = Math.max(3, Math.min(rows - 4, pr + Math.floor((Math.random() - 0.5) * 6)))
-        var dir = (pc <= 2) ? 1 : ((pc >= cols - 3) ? -1 : -1)
-        var len = 2 + Math.floor(Math.random() * 2)
-        for (var f = 0; f < len; f++) {
-          var fc = pc + dir * f
-          if (fc >= 0 && fc < cols) {
-            var fi = yr * cols + fc
-            if (next[fi] === 0) next[fi] = 3
-          }
-        }
-      }
-
-      // Keep compact inner-edge breach alive
-      var pIdx = pr * cols + pc
-      if (next[pIdx] === 0) next[pIdx] = 1
-      if (pr - 1 >= 0 && next[pIdx - cols] === 0) next[pIdx - cols] = 1
-
-      return next
+      return segs
     }
 
-    function initGrids() {
-      var n = cols * rows
-      var b = [], c = [], m = []
-      for (var i = 0; i < n; i++) { b.push(0); c.push(0); m.push(0) }
-      // Restrained inner-edge breach anchors — leaves main titles 100% clean and untouched!
-      seedStrip(b, 12, 19, 2, 2) // BALTHASAR·2 lower-right
-      seedStrip(c, 14, 13, 2, 3) // CASPER·3 inner-right edge
-      seedStrip(m, 1, 13, 2, 3)  // MELCHIOR·1 inner-left edge
-      for (var k = 0; k < 12; k++) {
-        b = stepAnimeGrid(b, targetB, 12, 19, false, false)
-        c = stepAnimeGrid(c, targetC, 14, 13, false, false)
-        m = stepAnimeGrid(m, targetM, 1, 13, false, false)
-      }
-      gridB = b; gridC = c; gridM = m
-      initialized = true
+    function hex2(n) {
+      var v = Math.max(0, Math.min(255, Math.floor(n)))
+      return v.toString(16).toUpperCase().padStart(2, "0")
+    }
+    function hex4(n) {
+      var v = ((n % 65536) + 65536) % 65536
+      return v.toString(16).toUpperCase().padStart(4, "0")
+    }
+
+    Component.onCompleted: {
+      treeB = buildVeinTree(1301, 0, -6, -Math.PI / 2, 1.85, 62, 5, 5)
+      treeC = buildVeinTree(1303, -94, 58, Math.PI - 0.18, 1.65, 68, 5, 4)
+      treeM = buildVeinTree(1307, 94, 58, 0.18, 1.65, 68, 5, 4)
       requestPaint()
     }
 
-    Component.onCompleted: initGrids()
-
     onTickChanged: {
-      if (!initialized) return
-      gridB = stepAnimeGrid(gridB, targetB, 12, 19, pulseLeg === 1, voteB === "REJECT")
-      gridC = stepAnimeGrid(gridC, targetC, 14, 13, pulseLeg === 2, voteC === "REJECT")
-      gridM = stepAnimeGrid(gridM, targetM, 1, 13, pulseLeg === 0, voteM === "REJECT")
+      var tB = Math.max(0.46, Math.min(0.96, 0.44 + loadB * 0.44)) + surgeB
+      var tC = (voteC === "REJECT" ? 0.98 : Math.max(0.42, Math.min(0.94, 0.40 + loadC * 0.42))) + surgeC
+      var tM = Math.max(0.44, Math.min(0.96, 0.42 + loadM * 0.46)) + surgeM
+      curReachB += (tB - curReachB) * 0.25
+      curReachC += (tC - curReachC) * 0.25
+      curReachM += (tM - curReachM) * 0.25
+      surgeB *= 0.62; surgeC *= 0.62; surgeM *= 0.62
       requestPaint()
     }
 
     onPulseLegChanged: {
-      if (!initialized || pulseLeg < 0) return
-      if (pulseLeg === 0) gridM = stepAnimeGrid(gridM, targetM, 1, 13, true, voteM === "REJECT")
-      else if (pulseLeg === 1) gridB = stepAnimeGrid(gridB, targetB, 12, 19, true, voteB === "REJECT")
-      else if (pulseLeg === 2) gridC = stepAnimeGrid(gridC, targetC, 14, 13, true, voteC === "REJECT")
-      requestPaint()
+      if (pulseLeg === 0) surgeM = 0.12
+      else if (pulseLeg === 1) surgeB = 0.12
+      else if (pulseLeg === 2) surgeC = 0.12
     }
 
     onVoteBChanged: requestPaint()
@@ -576,7 +533,7 @@ Item {
       function px(vx) { return cx + vx * u }
       function py(vy) { return cy + vy * u }
 
-      // Burnt industrial 1995 CRT amber bus bars (zero shadowBlur!)
+      // 1. Three single burnt-amber MAGI bus bars
       function drawBus(x1, y1, x2, y2) {
         ctx.strokeStyle = "rgba(224, 114, 0, 0.24)"
         ctx.lineWidth = Math.max(6, 11 * u)
@@ -592,14 +549,13 @@ Item {
       drawBus(118, -46, 158, -12)
       drawBus(-92, 118, 92, 118)
 
-      // 3-pass fused flat grim industrial cel renderer
-      function drawMonolith(pts, box, grid, title, vote, meta, tx, ty, isFocused) {
+      // 2. Monolith clipped base + Option 2 recursive bio-circuit veins
+      function drawMonolithBase(pts, box, tree, rootX, rootY, reach, vote, isFocused) {
         var isReject = vote === "REJECT"
         var bx = px(box[0]), by = py(box[1])
         var bw = (box[2] - box[0]) * u
         var bh = (box[3] - box[1]) * u
-        var cw = bw / cols
-        var ch = bh / rows
+        var maxDist = Math.max(180, 260 * reach)
 
         ctx.save()
         ctx.beginPath()
@@ -610,8 +566,8 @@ Item {
         ctx.fill()
         ctx.clip()
 
-        // Recessed industrial 5x6 schematic grid
-        ctx.strokeStyle = isReject ? "rgba(20, 0, 0, 0.45)" : "rgba(6, 22, 32, 0.42)"
+        // Subtle dark etched 5x6 schematic grid
+        ctx.strokeStyle = isReject ? "rgba(20, 0, 0, 0.45)" : "rgba(6, 22, 32, 0.40)"
         ctx.lineWidth = 1
         for (var gx = 1; gx < 5; gx++) {
           var lx = bx + (bw * gx) / 5
@@ -622,53 +578,53 @@ Item {
           ctx.beginPath(); ctx.moveTo(bx, ly); ctx.lineTo(bx + bw, ly); ctx.stroke()
         }
 
-        if (isReject) {
-          // Near-total breach with sparse bold black fault blocks
-          ctx.fillStyle = "#000000"
-          ctx.fillRect(bx + bw * 0.14, by + bh * 0.16, bw * 0.24, bh * 0.045)
-          ctx.fillRect(bx + bw * 0.56, by + bh * 0.72, bw * 0.24, bh * 0.045)
-        } else if (initialized) {
-          // PASS 1: Pure #000000 outer contour fusing touching cells into one sharp silhouette
-          ctx.fillStyle = "#000000"
-          for (var r1 = 0; r1 < rows; r1++) {
-            var ry1 = by + r1 * ch
-            for (var c1 = 0; c1 < cols; c1++) {
-              if (grid[r1 * cols + c1] >= 1) {
-                ctx.fillRect(bx + c1 * cw - 1.5, ry1 - 1.5, cw + 3.0, ch + 3.0)
-              }
-            }
-          }
+        // Subtle dark corroded root bleed right around the bus entry port
+        ctx.fillStyle = "rgba(0, 0, 0, 0.46)"
+        ctx.beginPath()
+        ctx.arc(px(rootX), py(rootY), (30 + reach * 18) * u, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = "rgba(143, 8, 12, 0.48)"
+        ctx.beginPath()
+        ctx.arc(px(rootX), py(rootY), (22 + reach * 12) * u, 0, Math.PI * 2)
+        ctx.fill()
 
-          // PASS 2: Deep dried-blood crimson #8F080C (brief #B81812 leading edge)
-          for (var r2 = 0; r2 < rows; r2++) {
-            var ry2 = by + r2 * ch
-            for (var c2 = 0; c2 < cols; c2++) {
-              var st2 = grid[r2 * cols + c2]
-              if (st2 === 1 || st2 === 2) {
-                ctx.fillStyle = "#8F080C"
-                ctx.fillRect(bx + c2 * cw, ry2, cw + 0.7, ch + 0.7)
-              } else if (st2 === 3) {
-                ctx.fillStyle = "#B81812"
-                ctx.fillRect(bx + c2 * cw, ry2, cw + 0.7, ch + 0.7)
-              }
-            }
-          }
+        // Pass A: Dried-blood crimson #8F080C corrosion sheath around branching veins
+        ctx.lineCap = "square"
+        for (var a = 0; a < tree.length; a++) {
+          var sA = tree[a]
+          if (sA.dist > maxDist) continue
+          ctx.strokeStyle = isReject ? "#3A0204" : "#8F080C"
+          ctx.lineWidth = Math.max(1.2, (sA.depth * 0.92 + 0.6) * u)
+          ctx.beginPath()
+          ctx.moveTo(px(sA.x1), py(sA.y1))
+          ctx.lineTo(px(sA.x2), py(sA.y2))
+          ctx.stroke()
+        }
 
-          // PASS 3: Sparse bold black core voids inside solid clusters (NO zebra stripes!)
-          ctx.fillStyle = "#000000"
-          for (var r3 = 0; r3 < rows; r3++) {
-            var ry3 = by + r3 * ch
-            for (var c3 = 0; c3 < cols; c3++) {
-              if (grid[r3 * cols + c3] === 2) {
-                ctx.fillRect(bx + c3 * cw, ry3, cw + 0.6, ch + 0.6)
-              }
-            }
+        // Pass B: Razor-sharp pitch-black #000000 capillary vein cores
+        for (var b = 0; b < tree.length; b++) {
+          var sB = tree[b]
+          if (sB.dist > maxDist) continue
+          ctx.strokeStyle = "#000000"
+          ctx.lineWidth = Math.max(0.7, (sB.depth * 0.52) * u)
+          ctx.beginPath()
+          ctx.moveTo(px(sB.x1), py(sB.y1))
+          ctx.lineTo(px(sB.x2), py(sB.y2))
+          ctx.stroke()
+        }
+
+        // Pass C: Subtle pulsing burnt-crimson growing tips on active outer capillaries
+        ctx.fillStyle = "#C42E14"
+        for (var p = 0; p < tree.length; p++) {
+          var sP = tree[p]
+          if (sP.dist > maxDist - 26 && sP.dist <= maxDist && ((p + tick) % 5 === 0)) {
+            ctx.fillRect(px(sP.x2) - 1.5, py(sP.y2) - 1.5, Math.max(2.5, 3.2 * u), Math.max(2.5, 3.2 * u))
           }
         }
 
         ctx.restore()
 
-        // Burnt rust-crimson industrial monolith border (zero shadowBlur)
+        // 3. Burnt rust-crimson monolith perimeter
         ctx.beginPath()
         ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
         for (var j = 1; j < pts.length; j++) ctx.lineTo(px(pts[j][0]), py(pts[j][1]))
@@ -679,8 +635,88 @@ Item {
         ctx.strokeStyle = isFocused ? "#D94524" : "#B02A14"
         ctx.lineWidth = Math.max(1.5, (isFocused ? 2.4 : 2.0) * u)
         ctx.stroke()
+      }
 
-        // Crisp pure-black architectural label (NO cyan WordArt halo, NO pill box!)
+      // 4. Option 1 unclipped horizontal CRT sync-tear gashes + live crimson hex-dump injection
+      function drawSyncTear(vxLeft, vxRight, vy, heightU, bleedL, bleedR, seed, hexLabel, callout, calloutSide) {
+        var jitterY = ((tick + seed) % 7 === 0) ? ((seed % 2 === 0 ? 1 : -1) * 3) : 0
+        var shiftX = (((tick * 3 + seed) % 5) - 2) * 3.5
+        var ty = py(vy + jitterY)
+        var th = Math.max(7, heightU * u)
+        var lx = px(vxLeft - bleedL + shiftX * 0.4)
+        var rx = px(vxRight + bleedR + shiftX * 0.4)
+        var tw = rx - lx
+
+        // Pitch-black horizontal tear gash
+        ctx.fillStyle = "#000000"
+        ctx.fillRect(lx, ty, tw, th)
+
+        // Shifted gunmetal steel-blue horizontal CRT scanline slivers (hardware sync tear!)
+        ctx.fillStyle = "#1E556E"
+        ctx.fillRect(px(vxLeft + shiftX * 1.4), ty - 1.5, (vxRight - vxLeft) * 0.38 * u, Math.max(1.2, 2.0 * u))
+        ctx.fillRect(px(vxRight - (vxRight - vxLeft) * 0.28 - shiftX), ty + th - 1.0, (vxRight - vxLeft) * 0.28 * u, Math.max(1.2, 2.0 * u))
+
+        // Razor-thin crimson static streaks framing top & bottom of torn gash (keeps hex dump razor-crisp!)
+        ctx.fillStyle = "#8F080C"
+        ctx.fillRect(lx - 8 * u, ty + 1, tw * 0.72, Math.max(1.2, 1.8 * u))
+        ctx.fillStyle = "#C42E14"
+        ctx.fillRect(lx + tw * 0.22, ty + th - Math.max(1.5, 2.0 * u), tw * 0.78 + 6 * u, Math.max(1.0, 1.5 * u))
+
+        // Live mutating blood-crimson monospace hex dump inside torn crack
+        var addr = hex4(0x7F40 + seed * 0x110 + (tick * 4))
+        var b1 = hex2(cpuInt + tick * 3 + seed)
+        var b2 = hex2(memInt + tick * 5 + seed * 2)
+        var b3 = hex2(tempInt + (tick % 17))
+        var b4 = hex2(0x4E + errCount * 7 + (tick % 9))
+        var dumpStr = hexLabel + " " + addr + ": " + b1 + " " + b2 + " " + b3 + " " + b4
+
+        var fontPx = Math.max(7, Math.round(8.5 * u))
+        ctx.font = "700 " + fontPx + "px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
+        ctx.textBaseline = "middle"
+        ctx.textAlign = "left"
+        ctx.fillStyle = "#C42E14"
+        ctx.fillText(dumpStr, px(vxLeft + 6) + shiftX * 0.3, ty + th * 0.50)
+
+        // Optional outer callout right beside the tear bleeding into the black void
+        if (callout) {
+          ctx.fillStyle = "#B02A14"
+          if (calloutSide === "left") {
+            ctx.textAlign = "right"
+            ctx.fillText(callout, lx - 6 * u, ty + th * 0.50)
+          } else {
+            ctx.textAlign = "left"
+            ctx.fillText(callout, rx + 6 * u, ty + th * 0.50)
+          }
+        }
+      }
+
+      // Draw all 3 monolith bases + recursive bio-circuit veins
+      drawMonolithBase(
+        [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
+        [-162, -285, 162, -4], treeB, 0, -6, curReachB, voteB, focusNode === 1
+      )
+      drawMonolithBase(
+        [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
+        [-440, -68, -92, 268], treeC, -94, 58, curReachC, voteC, focusNode === 2
+      )
+      drawMonolithBase(
+        [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
+        [92, -68, 440, 268], treeM, 94, 58, curReachM, voteM, focusNode === 0
+      )
+
+      // Slice Option 1 horizontal CRT sync tears across veins (staying clear of titles!)
+      drawSyncTear(-162, 162, -98, 12, 24, 18, 1, "0x", "0x4B2C: CORRUPT", "right")
+      drawSyncTear(-108, 108, -50, 10, 16, 16, 2, "ERR", "ADDR_FAULT 0x0013", "left")
+
+      drawSyncTear(-345, -110, 18, 11, 18, 22, 3, "FF", "", "right")
+      drawSyncTear(-440, -92, 86, 12, 24, 14, 4, "MEM", "0x0013", "right")
+
+      drawSyncTear(110, 345, 32, 11, 22, 18, 5, "0x", "SYS_ALARM", "right")
+      drawSyncTear(92, 440, 94, 12, 14, 24, 6, "DMA", errCount > 0 ? ("FAULT:" + errCount) : "0x0013", "left")
+
+      // 5. Crisp pure-black monolith labels placed cleanly away from veins & sync tears
+      function drawLabel(title, meta, vote, tx, ty) {
+        var isReject = vote === "REJECT"
         var cxT = px(tx), cyT = py(ty)
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
@@ -693,38 +729,21 @@ Item {
         var metaPx = Math.max(10, Math.round(12 * u))
         ctx.font = "700 " + metaPx + "px 'Liberation Sans', sans-serif"
         ctx.fillStyle = isReject ? "rgba(217, 155, 78, 0.90)" : "rgba(2, 10, 16, 0.88)"
-        ctx.fillText(meta, cxT, cyT + 28 * u)
+        ctx.fillText(meta, cxT, cyT + 27 * u)
       }
 
-      // Top-Center: BALTHASAR·2
-      drawMonolith(
-        [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
-        [-162, -285, 162, -4], gridB,
-        "BALTHASAR·2", voteB, metaB, 0, -165, focusNode === 1
-      )
+      drawLabel("BALTHASAR·2", metaB, voteB, 0, -198)
+      drawLabel("CASPER·3", metaC, voteC, -290, 174)
+      drawLabel("MELCHIOR·1", metaM, voteM, 290, 174)
 
-      // Bottom-Left: CASPER·3
-      drawMonolith(
-        [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
-        [-440, -68, -92, 268], gridC,
-        "CASPER·3", voteC, metaC, -282, 118, focusNode === 2
-      )
-
-      // Bottom-Right: MELCHIOR·1
-      drawMonolith(
-        [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
-        [92, -68, 440, 268], gridM,
-        "MELCHIOR·1", voteM, metaM, 282, 118, focusNode === 0
-      )
-
-      // Floating burnt-amber MAGI label in pure black void
+      // 6. Floating burnt-amber MAGI label in pure black central void
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillStyle = "#E07200"
       ctx.font = "900 " + Math.max(22, Math.round(38 * u)) + "px 'Noto Serif CJK JP', serif"
       ctx.fillText("MAGI", cx, py(52))
 
-      // Subtle CRT scanlines across stage
+      // Subtle CRT scanlines across whole stage
       ctx.fillStyle = "rgba(0, 0, 0, 0.16)"
       for (var sy = 0; sy < height; sy += 3) {
         ctx.fillRect(0, sy, width, 1)
@@ -876,18 +895,22 @@ Item {
           anchors.bottom: lowerDock.top
           anchors.bottomMargin: 10
 
-          // Authentic Episode 13 MAGI stage with fused horizontal-strip percolation algorithm
-          IreulAnimeMagiCanvas {
+          // Option 1 + Option 2 hybrid central MAGI (vein corrosion + CRT sync-tear hex dumps)
+          IreulHybridMagiCanvas {
             anchors.fill: parent
             tick: root.virusTick
             pulseLeg: root.pendingPulseLeg
             focusNode: root.activeBusLeg
+            loadB: root.balthasarLoad
+            loadC: !root.netOk ? 1.0 : Math.min(1.0, root.casperLoad + root.fleetOfflineCount * 0.12)
+            loadM: root.melchiorLoad
+            cpuInt: Math.round(root.cpuPct)
+            memInt: Math.round(root.memPct)
+            tempInt: root.tempC
+            errCount: root.errLogs.length
             voteB: root.balthasarVote
             voteC: root.casperVote
             voteM: root.melchiorVote
-            targetB: Math.max(0.10, Math.min(0.45, 0.08 + root.balthasarLoad * 0.28))
-            targetC: !root.netOk ? 0.90 : Math.max(0.08, Math.min(0.45, 0.08 + root.casperLoad * 0.24 + root.fleetOfflineCount * 0.06))
-            targetM: Math.max(0.08, Math.min(0.48, 0.08 + root.melchiorLoad * 0.34))
             metaB: "MEM " + root.memPct.toFixed(0) + "%  DSK " + root.diskPct + "%"
             metaC: root.casperMetaText
             metaM: "CPU " + Math.round(root.cpuPct) + "%  " + root.tempC + "°C"
