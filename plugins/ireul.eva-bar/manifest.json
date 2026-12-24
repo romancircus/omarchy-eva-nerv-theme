@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ireul.eva-bar",
   "name": "EVA-NERV IREUL Bar HUD",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "author": "romancircus",
-  "description": "Theme-gated NERV command bar pill (live CPU, RAM, power draw, battery estimate) and clickable zero-noise MAGI control deck popup. Hidden on all other themes.",
+  "description": "Theme-gated NERV command bar pill (live CPU, RAM, red 活動限界 battery countdown, watts) and clickable diegetic MAGI control deck popup. Hidden on all other themes.",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "EVA-NERV IREUL HUD",
-    "description": "Zero-noise live MAGI telemetry pill and control deck (active only on eva-nerv)",
+    "description": "Living diegetic MAGI telemetry pill and control deck (active only on eva-nerv)",
     "category": "System",
     "allowMultiple": false,
     "defaultSection": "centerBegin"

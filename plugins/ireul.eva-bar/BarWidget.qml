@@ -42,6 +42,7 @@ BarWidget {
   property real memPct: 0
   property int diskPct: 0
   property string load1m: "0.00"
+  readonly property real load1Num: { var n = parseFloat(load1m); return isNaN(n) ? 0.0 : n }
   property bool hasBat: false
   property string batStatus: "Unknown"
   property int battPct: 100
@@ -75,18 +76,26 @@ BarWidget {
   readonly property bool hasWarn: !hasReject && !emergencyMode && (melchiorVote === "WARN" || balthasarVote === "WARN" || casperVote === "WARN")
 
   readonly property string verdictReason: {
-    if (!netOk) return "NETWORK OFFLINE"
-    if (!acOnline && hasBat && battPct <= 20) return "LOW BATTERY (" + battPct + "%)"
-    if (cpuPct >= 88 || tempC >= 88) return "HIGH CPU / THERMAL"
-    if (memPct >= 90) return "MEMORY CRITICAL"
-    if (diskPct >= 95) return "DISK CRITICAL"
-    if (meshExpected && !meshOk) return meshLabel === "TAILSCALE DOWN" ? "TAILSCALE DOWN" : "MESH DOWN"
-    if (cpuPct >= 65 || tempC >= 78) return "ELEVATED CPU"
-    if (memPct >= 78) return "HIGH MEMORY"
-    if (diskPct >= 88) return "DISK LOW"
-    return "ALL NOMINAL"
+    if (!netOk) return "PATTERN : LINK LOST"
+    if (!acOnline && hasBat && battPct <= 20) return "PATTERN : LOW BATTERY"
+    if (cpuPct >= 88 || tempC >= 88) return "PATTERN : HIGH CPU"
+    if (memPct >= 90) return "PATTERN : MEM CRITICAL"
+    if (diskPct >= 95) return "PATTERN : DISK CRITICAL"
+    if (meshExpected && !meshOk) return meshLabel === "TAILSCALE DOWN" ? "PATTERN : TAILSCALE OFF" : "PATTERN : MESH OFF"
+    if (cpuPct >= 65 || tempC >= 78) return "PATTERN : CPU ELEVATED"
+    if (memPct >= 78) return "PATTERN : HIGH MEMORY"
+    if (diskPct >= 88) return "PATTERN : DISK LOW"
+    return "PATTERN : NOMINAL"
   }
   readonly property color verdictReasonColor: (hasReject || emergencyMode) ? colMagiBorder : (hasWarn ? colGoldStamp : colGreen)
+
+  readonly property string priorityGrade: {
+    if (hasReject || emergencyMode || load1Num >= 5.0) return "AAA"
+    if (hasWarn || load1Num >= 3.5) return "AA"
+    if (load1Num >= 2.0) return "A"
+    if (load1Num >= 0.8) return "B"
+    return "C"
+  }
 
   // Real at-a-glance top bar readouts (no fake sync %, no duplicate clock)
   readonly property string barComputeText: "CPU " + Math.round(cpuPct) + "% · RAM " + memPct.toFixed(0) + "%"
@@ -123,9 +132,10 @@ BarWidget {
   }
 
   readonly property string footerLineText: {
-    var n = wifiSsid !== "" ? ("WIFI " + wifiSsid) : (netOk ? "NET WIRED" : "NET OFFLINE")
-    var d = (!acOnline && hasBat && drawWatts > 0.1) ? (drawWatts.toFixed(1) + "W") : (acOnline && hasBat && batStatus === "Charging" ? "AC CHG" : "AC")
-    return n + "  ·  " + meshLabel + "  ·  " + d + "  ·  LOAD " + load1m
+    var n = wifiSsid !== "" ? ("LINK_SYS " + wifiSsid) : (netOk ? "LINK_SYS WIRED" : "LINK_SYS LOST")
+    var m = meshLabel === "TAILSCALE UP" ? "TAILSCALE_SYS ON" : (meshLabel === "TAILSCALE DOWN" ? "TAILSCALE_SYS OFF" : (meshLabel === "VPN UP" ? "VPN_SYS ON" : "MESH_SYS DIRECT"))
+    var ex = (!acOnline && hasBat) ? "EX_MODE OFF" : "EX_MODE ON"
+    return n + "  ·  " + m + "  ·  " + ex + "  ·  PRIORITY " + priorityGrade + " · " + load1m
   }
 
   visible: evaActive

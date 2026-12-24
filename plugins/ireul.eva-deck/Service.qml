@@ -41,6 +41,7 @@ Item {
   property real memPct: 0
   property int diskPct: 0
   property string load1m: "0.00"
+  readonly property real load1Num: { var n = parseFloat(load1m); return isNaN(n) ? 0.0 : n }
   property bool hasBat: false
   property string batStatus: "Unknown"
   property int battPct: 100
@@ -52,6 +53,27 @@ Item {
   property string meshLabel: "DIRECT"
   property bool meshOk: true
   property bool meshExpected: false
+
+  // Optional config-driven Tailscale fleet status (~/.config/omarchy/eva-nerv-fleet.json)
+  property var fleetNodes: []
+  readonly property int fleetOnlineCount: {
+    var n = 0
+    for (var i = 0; i < fleetNodes.length; i++) {
+      if (fleetNodes[i].online) n += 1
+    }
+    return n
+  }
+
+  // Live systemd failed units & recent error journal entries
+  property var errLogs: []
+
+  // Living MAGI circuit & fast Ireul virus mutation state (zero shadowBlur)
+  property int virusTick: 0
+  property int activeBusLeg: 0
+  property int busCycleCount: 0
+  property real legProgress: 0.0
+  property bool legFlashing: false
+  readonly property bool virusPacketMode: (hasReject || hasWarn || emergencyMode || (busCycleCount % 2 === 1))
 
   // Rolling 2-minute real history buffers (30 samples x 4s)
   property var cpuHist: []
@@ -78,36 +100,64 @@ Item {
   readonly property string verdictJp: hasReject || emergencyMode ? "侵入" : (hasWarn ? "審議中" : "可決")
   readonly property color verdictColor: hasReject || emergencyMode ? colMagiBorder : (hasWarn ? colGoldStamp : colMagiCyan)
 
-  // Single deterministic plain-English status reason
-  readonly property string verdictReason: {
-    if (!netOk) return "NETWORK OFFLINE"
-    if (!acOnline && hasBat && battPct <= 20) return "LOW BATTERY (" + battPct + "%)"
-    if (cpuPct >= 88 || tempC >= 88) return "HIGH CPU / THERMAL"
-    if (memPct >= 90) return "MEMORY CRITICAL"
-    if (diskPct >= 95) return "DISK CRITICAL"
-    if (meshExpected && !meshOk) return meshLabel === "TAILSCALE DOWN" ? "TAILSCALE DOWN" : "MESH DOWN"
-    if (cpuPct >= 65 || tempC >= 78) return "ELEVATED CPU"
-    if (memPct >= 78) return "HIGH MEMORY"
-    if (diskPct >= 88) return "DISK LOW"
-    return "ALL NOMINAL"
+  // Single deterministic Episode 13 PATTERN readout
+  readonly property string patternLineText: {
+    if (!netOk) return "PATTERN : LINK LOST"
+    if (!acOnline && hasBat && battPct <= 20) return "PATTERN : LOW BATTERY"
+    if (cpuPct >= 88 || tempC >= 88) return "PATTERN : HIGH CPU"
+    if (memPct >= 90) return "PATTERN : MEM CRITICAL"
+    if (diskPct >= 95) return "PATTERN : DISK CRITICAL"
+    if (meshExpected && !meshOk) return meshLabel === "TAILSCALE DOWN" ? "PATTERN : TAILSCALE OFF" : "PATTERN : MESH OFF"
+    if (cpuPct >= 65 || tempC >= 78) return "PATTERN : CPU ELEVATED"
+    if (memPct >= 78) return "PATTERN : HIGH MEMORY"
+    if (diskPct >= 88) return "PATTERN : DISK LOW"
+    return "PATTERN : NOMINAL"
   }
 
   readonly property color verdictReasonColor: (hasReject || emergencyMode) ? colMagiBorder : (hasWarn ? colGoldStamp : colGreen)
 
-  // Formatted top-left real telemetry strings
-  readonly property string netLineText: wifiSsid !== "" ? ("WIFI : " + wifiSsid) : (netOk ? "NET : WIRED" : "NET : OFFLINE")
+  // Formatted top-left diegetic NERV subsystem lines (100% real telemetry)
+  readonly property string linkLineText: wifiSsid !== "" ? ("LINK_SYS : " + wifiSsid) : (netOk ? "LINK_SYS : WIRED" : "LINK_SYS : LOST")
   readonly property color netLineColor: !netOk ? colMagiBorder : colAmberBright
+
+  readonly property string tailscaleLineText: {
+    if (meshLabel === "TAILSCALE UP") return "TAILSCALE_SYS : ON"
+    if (meshLabel === "TAILSCALE DOWN") return "TAILSCALE_SYS : OFF"
+    if (meshLabel === "VPN UP") return "VPN_SYS : ON"
+    return "MESH_SYS : DIRECT"
+  }
   readonly property color meshLineColor: (meshExpected && !meshOk) ? colGoldStamp : (meshExpected && meshOk ? colGreen : colAmberText)
-  readonly property string drawLineText: {
-    if (!acOnline && hasBat && drawWatts > 0.1) return "DRAW : " + drawWatts.toFixed(1) + "W"
-    if (acOnline && hasBat && batStatus === "Charging") return "DRAW : AC · CHG"
-    return "DRAW : AC"
+
+  readonly property string exModeLineText: {
+    if (!acOnline && hasBat) return drawWatts > 0.1 ? ("EX_MODE : OFF · " + drawWatts.toFixed(1) + "W") : "EX_MODE : OFF"
+    if (acOnline && hasBat && batStatus === "Charging") return "EX_MODE : ON · CHG"
+    return "EX_MODE : ON · AC"
+  }
+
+  readonly property string priorityGrade: {
+    if (hasReject || emergencyMode || load1Num >= 5.0) return "AAA"
+    if (hasWarn || load1Num >= 3.5) return "AA"
+    if (load1Num >= 2.0) return "A"
+    if (load1Num >= 0.8) return "B"
+    return "C"
+  }
+  readonly property string priorityLineText: "PRIORITY : " + priorityGrade + " · " + load1m
+  readonly property color priorityColor: priorityGrade === "AAA" ? colMagiBorder : ((priorityGrade === "AA" || priorityGrade === "A") ? colGoldStamp : colAmberText)
+
+  readonly property string casperMetaText: {
+    if (!netOk) return "LINK LOST"
+    if (meshLabel === "TAILSCALE UP") return "NET OK · TAILSCALE ON"
+    if (meshLabel === "TAILSCALE DOWN") return "NET OK · TAILSCALE OFF"
+    if (meshLabel === "VPN UP") return "NET OK · VPN ON"
+    return "NET OK · DIRECT"
   }
 
   readonly property color statusDotColor: (hasReject || emergencyMode) ? colMagiBorder : (hasWarn ? colGoldStamp : colGreen)
 
   function parseTelemetry(raw) {
     var lines = String(raw || "").split("\n")
+    var parsedFleet = []
+    var parsedErrs = []
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i].trim()
       if (line.indexOf("STAT=") === 0) {
@@ -141,7 +191,20 @@ Item {
       else if (line.indexOf("MESH=") === 0) { root.meshLabel = line.slice(5).trim() || "DIRECT" }
       else if (line.indexOf("MESH_OK=") === 0) { root.meshOk = line.slice(8) === "1" }
       else if (line.indexOf("MESH_EXP=") === 0) { root.meshExpected = line.slice(9) === "1" }
+      else if (line.indexOf("FLEET=") === 0) {
+        var fp = line.slice(6).split("|")
+        if (fp.length >= 2) {
+          parsedFleet.push({ label: fp[0].trim(), online: fp[1].trim() === "1" })
+        }
+      }
+      else if (line.indexOf("ERRLOG=") === 0) {
+        var el = line.slice(7).trim()
+        if (el) parsedErrs.push(el)
+      }
     }
+
+    root.fleetNodes = parsedFleet
+    root.errLogs = parsedErrs.slice(0, 3)
 
     var ch = root.cpuHist.slice()
     var mh = root.memHist.slice()
@@ -198,14 +261,21 @@ Item {
       "if ip link show tailscale0 2>/dev/null | grep -q 'UP'; then mesh=\"TAILSCALE UP\"; mok=1; mexp=1; " +
       "elif command -v tailscale >/dev/null 2>&1; then mesh=\"TAILSCALE DOWN\"; mok=0; mexp=1; " +
       "elif ip -o link show up 2>/dev/null | grep -qE ' (wg[0-9a-zA-Z_-]*|tun[0-9a-zA-Z_-]*):'; then mesh=\"VPN UP\"; mok=1; mexp=1; fi; " +
-      "echo \"MESH=$mesh\"; echo \"MESH_OK=$mok\"; echo \"MESH_EXP=$mexp\""
+      "echo \"MESH=$mesh\"; echo \"MESH_OK=$mok\"; echo \"MESH_EXP=$mexp\"; " +
+      "fcfg=\"${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/eva-nerv-fleet.json\"; " +
+      "if [ -f \"$fcfg\" ] && command -v tailscale >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then " +
+      "tsj=$(tailscale status --json 2>/dev/null || true); " +
+      "if [ -n \"$tsj\" ]; then jq -r --argjson ts \"$tsj\" '(.peers // [])[] | . as $p | ([($ts.Self // {}), (($ts.Peer // {}) | .[])] | map(select(((.HostName // \"\") | test($p.match; \"i\")) or ((.DNSName // \"\") | test($p.match; \"i\")))) | any(.Online == true)) as $on | \"FLEET=\" + ($p.label // \"NODE\") + \"|\" + (if $on then \"1\" else \"0\" end)' \"$fcfg\" 2>/dev/null || true; fi; fi; " +
+      "{ systemctl --failed --no-legend --plain 2>/dev/null | awk '{print \"FAIL \" $1}'; " +
+      "systemctl --user --failed --no-legend --plain 2>/dev/null | awk '{print \"FAIL \" $1}'; " +
+      "journalctl -q -p err --since \"60 minutes ago\" --no-pager -n 3 -o short-iso 2>/dev/null | grep -v '^-- ' | awk '{t=substr($1,12,5); $1=\"\"; $2=\"\"; sub(/^ +/,\"\"); if($0!=\"\") print \"ERR \" t \" \" $0}'; } | awk '!seen[$0]++' | head -n 3 | while IFS= read -r el; do printf 'ERRLOG=%.34s\\n' \"$el\"; done"
     ]
     stdout: StdioCollector {
       onStreamFinished: root.parseTelemetry(text)
     }
   }
 
-  // Single strictly theme-gated 4s telemetry poll timer (zero animation timers!)
+  // Theme-gated 4s telemetry poll + lightweight 2s Ireul virus mutation tick
   Timer {
     interval: 4000
     running: root.evaActive
@@ -213,6 +283,43 @@ Item {
     onTriggered: {
       if (!statsProc.running) statsProc.running = true
     }
+  }
+
+  Timer {
+    interval: 900
+    running: root.evaActive
+    repeat: true
+    onTriggered: root.virusTick = (root.virusTick + 1) % 10000
+  }
+
+  // Sequential 3-node MAGI bus transfer circuit (CASPER·3 -> MELCHIOR·1 -> BALTHASAR·2 -> CASPER·3)
+  SequentialAnimation {
+    id: magiBusLoop
+    running: root.evaActive
+    loops: Animation.Infinite
+
+    // Leg 0: CASPER·3 -> MELCHIOR·1
+    PropertyAction { target: root; property: "activeBusLeg"; value: 0 }
+    PropertyAction { target: root; property: "legFlashing"; value: false }
+    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
+    PropertyAction { target: root; property: "legFlashing"; value: true }
+    PauseAnimation { duration: 120 }
+
+    // Leg 1: MELCHIOR·1 -> BALTHASAR·2
+    PropertyAction { target: root; property: "activeBusLeg"; value: 1 }
+    PropertyAction { target: root; property: "legFlashing"; value: false }
+    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
+    PropertyAction { target: root; property: "legFlashing"; value: true }
+    PauseAnimation { duration: 120 }
+
+    // Leg 2: BALTHASAR·2 -> CASPER·3
+    PropertyAction { target: root; property: "activeBusLeg"; value: 2 }
+    PropertyAction { target: root; property: "legFlashing"; value: false }
+    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
+    PropertyAction { target: root; property: "legFlashing"; value: true }
+    PauseAnimation { duration: 120 }
+
+    ScriptAction { script: root.busCycleCount = (root.busCycleCount + 1) % 1000 }
   }
 
   // Matisse-EB horizontally condensed Japanese text (zero shadowBlur)
@@ -282,7 +389,7 @@ Item {
     }
   }
 
-  // Monumental Episode 13 "IREUL" MAGI Stage (ZERO shadowBlur; repaints ONLY on 4s telemetry)
+  // Monumental Episode 13 "IREUL" MAGI Stage (ZERO shadowBlur; creeping virus updates every 2s)
   component IreulMagiCanvas: Canvas {
     property string voteB: "AGREE"
     property string voteC: "AGREE"
@@ -293,6 +400,8 @@ Item {
     property string metaB: ""
     property string metaC: ""
     property string metaM: ""
+    property int virusTick: 0
+    property int focusNode: 0
 
     onVoteBChanged: requestPaint()
     onVoteCChanged: requestPaint()
@@ -303,6 +412,7 @@ Item {
     onMetaBChanged: requestPaint()
     onMetaCChanged: requestPaint()
     onMetaMChanged: requestPaint()
+    onVirusTickChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -334,8 +444,8 @@ Item {
       drawBus(118, -46, 158, -12)
       drawBus(-92, 118, 92, 118)
 
-      // Connected, branching Episode 13 Ireul viral colony clipped inside monolith
-      function drawIreulBlocks(seed, box, load, isReject) {
+      // Connected, branching & actively creeping Episode 13 Ireul viral colony
+      function drawIreulBlocks(seed, box, load, isReject, tick, isFocused) {
         var bx = px(box[0]), by = py(box[1])
         var bw = (box[2] - box[0]) * u
         var bh = (box[3] - box[1]) * u
@@ -353,10 +463,11 @@ Item {
         }
 
         if (isReject) {
+          var shiftR = (tick % 3) * 0.015
           ctx.fillStyle = "#000000"
-          ctx.fillRect(bx + bw * 0.14, by + bh * 0.16, bw * 0.18, bh * 0.035)
+          ctx.fillRect(bx + bw * (0.14 + shiftR), by + bh * 0.16, bw * 0.18, bh * 0.035)
           ctx.fillRect(bx + bw * 0.22, by + bh * 0.19, bw * 0.08, bh * 0.045)
-          ctx.fillRect(bx + bw * 0.62, by + bh * 0.72, bw * 0.20, bh * 0.04)
+          ctx.fillRect(bx + bw * (0.62 - shiftR), by + bh * 0.72, bw * 0.20, bh * 0.04)
           return
         }
 
@@ -365,12 +476,21 @@ Item {
           return v - Math.floor(v)
         }
 
-        // Anchor breach spine along interior wall / center
-        var spineX = (seed === 2) ? (bx + bw * 0.56) : ((seed === 3) ? (bx + bw * 0.90) : (bx + bw * 0.08))
-        var spineY = by + bh * (seed === 2 ? 0.42 : 0.52)
+        // Roaming breach spine moves smoothly across each monolith's logic grid
+        var spineX = (seed === 2)
+          ? (bx + bw * (0.50 + 0.22 * Math.sin(tick * 0.42 + 0.5)))
+          : ((seed === 3)
+            ? (bx + bw * (0.54 + 0.28 * Math.cos(tick * 0.37 + 1.4)))
+            : (bx + bw * (0.46 + 0.28 * Math.sin(tick * 0.39 + 2.1))))
+        var spineY = (seed === 2)
+          ? (by + bh * (0.44 + 0.20 * Math.cos(tick * 0.31)))
+          : ((seed === 3)
+            ? (by + bh * (0.54 + 0.22 * Math.sin(tick * 0.29 + 0.8)))
+            : (by + bh * (0.54 + 0.22 * Math.cos(tick * 0.33 + 1.1))))
 
         var rows = Math.max(5, Math.min(20, Math.round(5 + load * 15)))
         var stepH = Math.max(4, bh * (0.026 + load * 0.012))
+        var probeTips = []
 
         for (var pass = 0; pass < 2; pass++) {
           ctx.fillStyle = pass === 0 ? "#000000" : "#C80010"
@@ -385,39 +505,84 @@ Item {
             var rOff = (i - rows * 0.48) * stepH * 0.88
             var ry = spineY + rOff
             var env = 1.0 - Math.min(1.0, Math.abs((i - rows * 0.45) / (rows * 0.58)))
-            var reach = (0.08 + load * 0.54) * (0.35 + env * 0.85) * (0.55 + hsh(i, 1) * 0.75)
-            var rw = bw * reach
+            // Living organic breathing + focus surge when the bus packet hits this node
+            var creep = 0.84 + 0.30 * Math.sin(tick * 0.78 + i * 1.3 + seed * 2.1) + (isFocused ? 0.10 : 0.0)
+            var reach = (0.08 + load * 0.52) * (0.35 + env * 0.85) * (0.55 + hsh(i, 1) * 0.70) * creep
+            var rw = bw * Math.min(0.84, reach)
             var rh = stepH * (0.72 + hsh(i, 2) * 0.78)
-            var dirLeft = (seed === 3) ? true : ((seed === 1) ? false : (hsh(i, 3) < 0.72))
+            var dirLeft = hsh(i + (tick % 3), 3) < 0.55
 
             var rx = dirLeft ? (spineX - rw + trunkW * 0.5) : (spineX - trunkW * 0.25)
             ctx.fillRect(rx - pad, ry - pad, rw + pad * 2, rh + pad * 2)
 
-            if (hsh(i, 4) > 0.35 && load > 0.16) {
-              var pw = bw * (0.06 + load * 0.20) * (0.5 + hsh(i, 5))
-              var ph = Math.max(2, stepH * 0.28)
+            if (hsh(i, 4) > 0.32 && (load > 0.10 || isFocused)) {
+              var pulseStep = 0.65 + 0.75 * Math.abs(Math.sin(tick * 0.95 + i * 1.7 + seed))
+              var pw = bw * (0.06 + load * 0.22) * (0.45 + hsh(i, 5) * 0.65) * pulseStep
+              var ph = Math.max(2.2, stepH * 0.28)
               var pxTip = dirLeft ? (rx - pw + 2) : (rx + rw - 2)
               ctx.fillRect(pxTip - pad, ry + rh * 0.3 - pad, pw + pad * 2, ph + pad * 2)
+
+              if (pass === 1 && ((i + tick + seed) % 4 === 0)) {
+                var tipX = dirLeft ? pxTip : (pxTip + pw - 3)
+                probeTips.push({ x: tipX, y: ry + rh * 0.3, w: Math.max(3, 5 * u), h: ph })
+              }
             }
           }
         }
 
-        // Carved angular pure-black viral core faults & trapped cyan micro-islands
+        // Jumping grid-snapped satellite corruption clusters (2 per brain, hop every 2 ticks)
+        var cellW = bw / 5.0
+        var cellH = bh / 6.0
+        for (var s = 0; s < 2; s++) {
+          var phase = Math.floor((tick + s * 3 + seed) / 2)
+          var col = Math.floor(hsh(phase, 21 + s) * 4)
+          var row = Math.floor(hsh(phase, 31 + s) * 5)
+          var sx0 = bx + col * cellW + cellW * (0.12 + hsh(phase, 41 + s) * 0.28)
+          var sy0 = by + row * cellH + cellH * (0.14 + hsh(phase, 51 + s) * 0.24)
+          var sw0 = Math.max(10, cellW * (0.34 + hsh(phase, 61 + s) * 0.30))
+          var sh0 = Math.max(5, cellH * (0.16 + hsh(phase, 71 + s) * 0.14))
+          var sw1 = sw0 * (0.45 + hsh(phase, 81 + s) * 0.45)
+          var sx1 = sx0 + (s === 0 ? sw0 * 0.28 : -sw1 * 0.22)
+          var sy1 = sy0 + sh0 - 1
+          // Crisp black outer contour
+          ctx.fillStyle = "#000000"
+          ctx.fillRect(sx0 - 1.5, sy0 - 1.5, sw0 + 3, sh0 + 3)
+          ctx.fillRect(sx1 - 1.5, sy1 - 1.5, sw1 + 3, sh0 * 0.78 + 3)
+          // Crimson cluster fill
+          ctx.fillStyle = "#C80010"
+          ctx.fillRect(sx0, sy0, sw0, sh0)
+          ctx.fillRect(sx1, sy1, sw1, sh0 * 0.78)
+          // Tiny carved fault void + bright active leading pixel
+          ctx.fillStyle = "#000000"
+          ctx.fillRect(sx0 + sw0 * 0.24, sy0 + sh0 * 0.28, Math.max(3, sw0 * 0.22), Math.max(2, sh0 * 0.38))
+          ctx.fillStyle = isFocused ? "#FF6B47" : "#FF3B1F"
+          ctx.fillRect(sx1 + sw1 - Math.max(4, 6 * u), sy1 + 1, Math.max(4, 6 * u), Math.max(2, sh0 * 0.5))
+        }
+
+        // Crisp bright-red leading infection pixels along advancing probe tips
+        ctx.fillStyle = isFocused ? "#FF6B47" : "#FF3B1F"
+        for (var t = 0; t < probeTips.length; t++) {
+          var tp = probeTips[t]
+          ctx.fillRect(tp.x, tp.y, tp.w, tp.h)
+        }
+
+        // Carved angular pure-black viral core faults shifting subtly every tick
         var cuts = Math.max(2, Math.round(load * 9))
         for (var c = 0; c < cuts; c++) {
-          var ci = Math.floor(hsh(c, 7) * rows)
+          var ci = (Math.floor(hsh(c, 7) * rows) + (c % 2 === 0 ? (tick % 2) : 0)) % rows
           var cyC = spineY + (ci - rows * 0.48) * stepH * 0.88
           var cwC = bw * (0.04 + hsh(c, 8) * 0.14)
           var chC = Math.max(2.5, stepH * (0.32 + hsh(c, 9) * 0.42))
-          var cxOff = (seed === 3) ? (-cwC * 0.9 - bw * hsh(c, 10) * load * 0.25)
-                    : ((seed === 1) ? (bw * hsh(c, 10) * load * 0.22)
-                                    : (-cwC * 0.85 + (hsh(c, 10) - 0.55) * bw * load * 0.38))
+          var driftC = ((tick + c) % 3 - 1) * bw * 0.014
+          var cxOff = (seed === 3) ? (-cwC * 0.9 - bw * hsh(c, 10) * load * 0.25 + driftC)
+                    : ((seed === 1) ? (bw * hsh(c, 10) * load * 0.22 + driftC)
+                                    : (-cwC * 0.85 + (hsh(c, 10) - 0.55) * bw * load * 0.38 + driftC))
           ctx.fillStyle = (c % 3 === 1) ? "#4AB3E2" : "#000000"
           ctx.fillRect(spineX + cxOff, cyC, cwC, chC)
         }
       }
 
-      function drawMonolith(pts, box, seed, title, vote, load, meta, tx, ty) {
+      function drawMonolith(pts, box, seed, title, vote, load, meta, tx, ty, isFocused) {
         var isReject = vote === "REJECT"
         var baseFill = isReject ? "#C80010" : "#4AB3E2"
 
@@ -430,28 +595,31 @@ Item {
         ctx.fill()
         ctx.clip()
 
-        drawIreulBlocks(seed, box, load, isReject)
+        drawIreulBlocks(seed, box, load, isReject, virusTick, isFocused)
         ctx.restore()
 
-        // Glowing red-orange monolith outline (zero shadowBlur)
+        // Glowing red-orange monolith outline (pulses brighter on active focus node)
         ctx.beginPath()
         ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
         for (var j = 1; j < pts.length; j++) ctx.lineTo(px(pts[j][0]), py(pts[j][1]))
         ctx.closePath()
-        ctx.strokeStyle = "rgba(255, 59, 31, 0.32)"
-        ctx.lineWidth = Math.max(4, 6 * u)
+        ctx.strokeStyle = isFocused ? "rgba(255, 107, 71, 0.50)" : "rgba(255, 59, 31, 0.32)"
+        ctx.lineWidth = Math.max(4, (isFocused ? 7.5 : 6) * u)
         ctx.stroke()
-        ctx.strokeStyle = "#FF3B1F"
-        ctx.lineWidth = Math.max(1.5, 2.2 * u)
+        ctx.strokeStyle = isFocused ? "#FF6B47" : "#FF3B1F"
+        ctx.lineWidth = Math.max(1.5, (isFocused ? 2.8 : 2.2) * u)
         ctx.stroke()
 
-        // Crisp readable knocked-out black monolith label
+        // Crisp readable knocked-out black monolith label with subtle protective halo
         var cxT = px(tx), cyT = py(ty)
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
 
         var titlePx = Math.max(18, Math.round(30 * u))
         ctx.font = "900 " + titlePx + "px 'Liberation Sans', sans-serif"
+        ctx.strokeStyle = isReject ? "rgba(200, 0, 16, 0.72)" : "rgba(74, 179, 226, 0.72)"
+        ctx.lineWidth = Math.max(2, 3 * u)
+        ctx.strokeText(title, cxT, cyT)
         ctx.fillStyle = "#000000"
         ctx.fillText(title, cxT, cyT)
 
@@ -468,28 +636,28 @@ Item {
         ctx.fillText(meta, cxT, metaY + 0.5)
       }
 
-      // Top-Center: BALTHASAR·2 (Memory & Disk)
+      // Top-Center: BALTHASAR·2 (Memory & Disk) — focusNode 1
       drawMonolith(
         [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
         [-162, -285, 162, -4], 2,
         "BALTHASAR·2", voteB, loadB, metaB,
-        0, -148
+        0, -148, focusNode === 1
       )
 
-      // Bottom-Left: CASPER·3 (Internet & Tailscale Mesh)
+      // Bottom-Left: CASPER·3 (Internet & Tailscale Mesh) — focusNode 2
       drawMonolith(
         [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
         [-440, -68, -92, 268], 3,
         "CASPER·3", voteC, loadC, metaC,
-        -266, 118
+        -266, 118, focusNode === 2
       )
 
-      // Bottom-Right: MELCHIOR·1 (CPU & Thermals)
+      // Bottom-Right: MELCHIOR·1 (CPU & Thermals) — focusNode 0
       drawMonolith(
         [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
         [92, -68, 440, 268], 1,
         "MELCHIOR·1", voteM, loadM, metaM,
-        266, 118
+        266, 118, focusNode === 0
       )
 
       // Floating glowing amber MAGI label in the central black triangle
@@ -661,39 +829,161 @@ Item {
             loadC: root.casperLoad
             loadM: root.melchiorLoad
             metaB: "MEM " + root.memPct.toFixed(0) + "%  DSK " + root.diskPct + "%"
-            metaC: !root.netOk ? "OFFLINE" : (root.meshExpected ? (root.meshOk ? "NET OK · MESH UP" : "NET OK · MESH DOWN") : "NET OK")
+            metaC: root.casperMetaText
             metaM: "CPU " + Math.round(root.cpuPct) + "%  " + root.tempC + "°C"
+            virusTick: root.virusTick
+            focusNode: root.activeBusLeg
           }
 
-          // GPU-composited signal packet pulsing between CASPER and MELCHIOR
+          // GPU-composited fast micro crimson corruption flicker + CRT distortion tear bars
           Item {
-            readonly property real u: Math.min(magiStage.width / 1180, magiStage.height / 620)
-            x: magiStage.width / 2 - 92 * u
-            y: magiStage.height / 2 + 6 + 118 * u - 2
-            width: 184 * u
-            height: 4
+            id: microCorruptionOverlay
+            anchors.fill: parent
+            readonly property real u: Math.min(width / 1180, height / 620)
+            readonly property real cx: width / 2
+            readonly property real cy: height / 2 + 6
+            readonly property var glitchSlots: [
+              // BALTHASAR·2 (6 safe interior slots)
+              { vx: -115, vy: -248 }, { vx: 75, vy: -235 }, { vx: -118, vy: -175 },
+              { vx: 112, vy: -170 }, { vx: -85, vy: -95 }, { vx: 65, vy: -102 },
+              // CASPER·3 (7 safe interior slots)
+              { vx: -395, vy: -28 }, { vx: -245, vy: -25 }, { vx: -375, vy: 50 },
+              { vx: -205, vy: 45 }, { vx: -385, vy: 190 }, { vx: -275, vy: 222 }, { vx: -165, vy: 205 },
+              // MELCHIOR·1 (7 safe interior slots)
+              { vx: 235, vy: -22 }, { vx: 375, vy: -28 }, { vx: 195, vy: 48 },
+              { vx: 380, vy: 42 }, { vx: 162, vy: 202 }, { vx: 280, vy: 224 }, { vx: 372, vy: 188 }
+            ]
 
-            Rectangle {
-              id: busPulse
-              width: 18
-              height: 4
-              color: (root.hasReject || root.emergencyMode) ? "#FF5C54" : "#FFE6A8"
-              opacity: 0.90
-              NumberAnimation on x {
-                from: 0
-                to: Math.max(0, busPulse.parent.width - busPulse.width)
-                duration: 2400
-                loops: Animation.Infinite
-                running: root.evaActive
+            Repeater {
+              model: microCorruptionOverlay.glitchSlots.length
+              Rectangle {
+                id: glitchRect
+                required property int index
+                readonly property var slot: microCorruptionOverlay.glitchSlots[index]
+                readonly property real jx: (Math.sin(root.virusTick * 2.3 + index * 3.7) * 0.5) * 42
+                readonly property real jy: (Math.cos(root.virusTick * 1.8 + index * 2.9) * 0.5) * 26
+                width: Math.max(8, (10 + (index % 4) * 8) * microCorruptionOverlay.u)
+                height: Math.max(3, (3 + (index % 3) * 3) * microCorruptionOverlay.u)
+                x: microCorruptionOverlay.cx + (slot.vx + jx) * microCorruptionOverlay.u - width / 2
+                y: microCorruptionOverlay.cy + (slot.vy + jy) * microCorruptionOverlay.u - height / 2
+                color: (index % 4 === 0) ? "#FF2A1F" : ((index % 4 === 1) ? "#C80010" : ((index % 4 === 2) ? "#FF6B47" : "#000000"))
+                border.color: "#000000"
+                border.width: 1
+                opacity: 0.0
+
+                SequentialAnimation on opacity {
+                  running: root.evaActive
+                  loops: Animation.Infinite
+                  PauseAnimation { duration: 160 + ((glitchRect.index * 197) % 520) }
+                  NumberAnimation { to: 0.95; duration: 28 }
+                  NumberAnimation { to: 0.15; duration: 35 }
+                  NumberAnimation { to: 0.98; duration: 55 }
+                  NumberAnimation { to: 0.0; duration: 30 }
+                }
+              }
+            }
+
+            // 3 razor-thin horizontal CRT distortion tear bars (1 per monolith)
+            Repeater {
+              model: [
+                { bx: 0, by0: -255, spanY: 165, baseW: 96, col: "#FF3B1F" },
+                { bx: -270, by0: -25, spanY: 225, baseW: 118, col: "#4AB3E2" },
+                { bx: 270, by0: -25, spanY: 225, baseW: 118, col: "#000000" }
+              ]
+              Rectangle {
+                id: tearBar
+                required property int index
+                required property var modelData
+                readonly property real dy: ((Math.sin(root.virusTick * 3.1 + index * 2.4) * 0.5 + 0.5) * modelData.spanY)
+                readonly property real dx: (Math.cos(root.virusTick * 2.7 + index * 1.9) * 32)
+                width: Math.max(40, modelData.baseW * microCorruptionOverlay.u)
+                height: Math.max(2, (2 + (index % 2) * 2) * microCorruptionOverlay.u)
+                x: microCorruptionOverlay.cx + (modelData.bx + dx) * microCorruptionOverlay.u - width / 2
+                y: microCorruptionOverlay.cy + (modelData.by0 + dy) * microCorruptionOverlay.u - height / 2
+                color: (root.virusTick + index) % 3 === 0 ? "#FF2A1F" : modelData.col
+                opacity: 0.0
+
+                SequentialAnimation on opacity {
+                  running: root.evaActive
+                  loops: Animation.Infinite
+                  PauseAnimation { duration: 1100 + tearBar.index * 430 }
+                  NumberAnimation { to: 0.90; duration: 22 }
+                  NumberAnimation { to: 0.0; duration: 48 }
+                  PauseAnimation { duration: 90 }
+                  NumberAnimation { to: 0.72; duration: 18 }
+                  NumberAnimation { to: 0.0; duration: 42 }
+                }
               }
             }
           }
 
-          // Top-Left Episode 13 提訴 Block (100% real operational telemetry)
+          // GPU-composited sequential 3-leg MAGI bus circuit
+          // CASPER·3 (-92,118) -> MELCHIOR·1 (92,118) -> BALTHASAR·2 (118,-46) -> CASPER·3 (-158,-12)
+          Item {
+            id: busPacketOverlay
+            anchors.fill: parent
+            readonly property real u: Math.min(width / 1180, height / 620)
+            readonly property real cx: width / 2
+            readonly property real cy: height / 2 + 6
+            readonly property real t: root.legProgress
+            readonly property real sx: root.activeBusLeg === 0 ? -92 : (root.activeBusLeg === 1 ? 158 : -118)
+            readonly property real sy: root.activeBusLeg === 0 ? 118 : (root.activeBusLeg === 1 ? -12 : -46)
+            readonly property real ex: root.activeBusLeg === 0 ? 92 : (root.activeBusLeg === 1 ? 118 : -158)
+            readonly property real ey: root.activeBusLeg === 0 ? 118 : (root.activeBusLeg === 1 ? -46 : -12)
+            readonly property real pktX: cx + (sx + (ex - sx) * t) * u
+            readonly property real pktY: cy + (sy + (ey - sy) * t) * u
+            readonly property real pktAngle: Math.atan2(ey - sy, ex - sx) * 180 / Math.PI
+            readonly property color pktCol: root.virusPacketMode ? "#FF2A1F" : "#FFE6A8"
+            readonly property color pktEdgeCol: root.virusPacketMode ? "#FF8A80" : "#FFFFFF"
+
+            // Traveling packet bar along exact bus angle
+            Item {
+              width: Math.max(16, 24 * busPacketOverlay.u)
+              height: Math.max(5, 7 * busPacketOverlay.u)
+              x: busPacketOverlay.pktX - width / 2
+              y: busPacketOverlay.pktY - height / 2
+              rotation: busPacketOverlay.pktAngle
+              visible: !root.legFlashing
+
+              Rectangle {
+                anchors.fill: parent
+                color: busPacketOverlay.pktCol
+                opacity: 0.45
+              }
+              Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.85
+                height: Math.max(3, 4 * busPacketOverlay.u)
+                color: busPacketOverlay.pktCol
+                opacity: 0.96
+              }
+              // Crisp bright leading edge
+              Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(3, 5 * busPacketOverlay.u)
+                height: Math.max(3, 4 * busPacketOverlay.u)
+                color: busPacketOverlay.pktEdgeCol
+              }
+            }
+
+            // Brief receiving-node impact flash at the end of each leg
+            Rectangle {
+              visible: root.legFlashing
+              width: Math.max(12, 16 * busPacketOverlay.u)
+              height: Math.max(12, 16 * busPacketOverlay.u)
+              x: busPacketOverlay.cx + busPacketOverlay.ex * busPacketOverlay.u - width / 2
+              y: busPacketOverlay.cy + busPacketOverlay.ey * busPacketOverlay.u - height / 2
+              color: busPacketOverlay.pktEdgeCol
+              opacity: 0.90
+            }
+          }
+
+          // Top-Left Episode 13 提訴 Block (IREUL + diegetic NERV subsystem telemetry)
           Column {
             anchors.top: parent.top
             anchors.left: parent.left
-            width: 268
+            width: 280
             spacing: 5
 
             DoubleTealBar { width: parent.width }
@@ -740,42 +1030,42 @@ Item {
 
             Text {
               textFormat: Text.PlainText
-              text: root.netLineText
+              text: root.linkLineText
               color: root.netLineColor
               font.family: root.fontSans
               font.pixelSize: 13
               font.weight: Font.Bold
-              font.letterSpacing: 1.3
+              font.letterSpacing: 1.2
             }
 
             Text {
               textFormat: Text.PlainText
-              text: "MESH : " + root.meshLabel
+              text: root.tailscaleLineText
               color: root.meshLineColor
               font.family: root.fontSans
               font.pixelSize: 13
               font.weight: Font.Bold
-              font.letterSpacing: 1.3
+              font.letterSpacing: 1.2
             }
 
             Text {
               textFormat: Text.PlainText
-              text: root.drawLineText
+              text: root.exModeLineText
               color: root.colAmberBright
               font.family: root.fontSans
               font.pixelSize: 13
               font.weight: Font.Bold
-              font.letterSpacing: 1.3
+              font.letterSpacing: 1.2
             }
 
             Text {
               textFormat: Text.PlainText
-              text: "LOAD : " + root.load1m
-              color: root.colAmberText
+              text: root.priorityLineText
+              color: root.priorityColor
               font.family: root.fontSans
               font.pixelSize: 12
               font.weight: Font.Bold
-              font.letterSpacing: 1.3
+              font.letterSpacing: 1.2
             }
 
             // Static Episode 13 Ireul micro-hex A.T. Field motif (zero ongoing CPU)
@@ -803,6 +1093,83 @@ Item {
                 drawHex(32, 31, 6, 0.48)
                 drawHex(45, 22, 11, 0.85)
                 drawHex(63, 27, 5, 0.40)
+              }
+            }
+
+            // Optional config-driven FLEET_SYS panel (hidden when eva-nerv-fleet.json absent)
+            Column {
+              visible: root.fleetNodes.length > 0
+              width: 164
+              spacing: 4
+
+              Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
+              Item { width: 1; height: 2 }
+
+              Item {
+                width: parent.width
+                height: 15
+                Text {
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
+                  text: "FLEET_SYS"
+                  color: root.colAmber
+                  font.family: root.fontSans
+                  font.pixelSize: 11
+                  font.weight: Font.Black
+                  font.letterSpacing: 1.4
+                }
+                Text {
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
+                  text: root.fleetOnlineCount + "/" + root.fleetNodes.length + " ON"
+                  color: root.fleetOnlineCount === root.fleetNodes.length ? root.colGreen : root.colGoldStamp
+                  font.family: root.fontSans
+                  font.pixelSize: 10
+                  font.weight: Font.Black
+                  font.letterSpacing: 0.8
+                }
+              }
+
+              Repeater {
+                model: root.fleetNodes
+                Item {
+                  required property var modelData
+                  width: parent.width
+                  height: 16
+
+                  Rectangle {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 6
+                    height: 6
+                    color: modelData.online ? root.colGreen : root.colMagiBorder
+                  }
+                  Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 11
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: modelData.label
+                    color: modelData.online ? root.colAmberBright : root.colMagiBorder
+                    font.family: root.fontSans
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.8
+                  }
+                  Text {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    text: modelData.online ? "ON" : "OFF"
+                    color: modelData.online ? root.colGreen : root.colMagiBorder
+                    font.family: root.fontSans
+                    font.pixelSize: 10
+                    font.weight: Font.Black
+                    font.letterSpacing: 0.8
+                  }
+                }
               }
             }
           }
@@ -863,12 +1230,117 @@ Item {
             Text {
               anchors.horizontalCenter: parent.horizontalCenter
               textFormat: Text.PlainText
-              text: root.verdictReason
+              text: root.patternLineText
               color: root.verdictReasonColor
               font.family: root.fontSans
               font.pixelSize: 12
               font.weight: Font.Black
-              font.letterSpacing: 1.4
+              font.letterSpacing: 1.2
+            }
+
+            Item { width: 1; height: 4 }
+
+            // 3 live MAGI node consensus vote tiles (highlights node receiving active bus packet)
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: 6
+
+              Rectangle {
+                width: 60; height: 22
+                color: root.melchiorVote === "REJECT" ? root.colIreulRed : (root.melchiorVote === "WARN" ? root.colGoldStamp : root.colMagiCyan)
+                border.color: root.activeBusLeg === 0 ? "#FFFFFF" : root.colMagiBorder
+                border.width: root.activeBusLeg === 0 ? 2 : 1
+                Text {
+                  anchors.centerIn: parent; textFormat: Text.PlainText; text: "M·01"
+                  color: "#000000"; font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                }
+              }
+
+              Rectangle {
+                width: 60; height: 22
+                color: root.balthasarVote === "REJECT" ? root.colIreulRed : (root.balthasarVote === "WARN" ? root.colGoldStamp : root.colMagiCyan)
+                border.color: root.activeBusLeg === 1 ? "#FFFFFF" : root.colMagiBorder
+                border.width: root.activeBusLeg === 1 ? 2 : 1
+                Text {
+                  anchors.centerIn: parent; textFormat: Text.PlainText; text: "B·02"
+                  color: "#000000"; font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                }
+              }
+
+              Rectangle {
+                width: 60; height: 22
+                color: root.casperVote === "REJECT" ? root.colIreulRed : (root.casperVote === "WARN" ? root.colGoldStamp : root.colMagiCyan)
+                border.color: root.activeBusLeg === 2 ? "#FFFFFF" : root.colMagiBorder
+                border.width: root.activeBusLeg === 2 ? 2 : 1
+                Text {
+                  anchors.centerIn: parent; textFormat: Text.PlainText; text: "C·03"
+                  color: "#000000"; font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                }
+              }
+            }
+
+            Item { width: 1; height: 8 }
+
+            // Compact live ERR_LOG feed (failed systemd units + recent journal err entries)
+            Column {
+              width: parent.width
+              spacing: 4
+
+              Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
+              Item { width: 1; height: 2 }
+
+              Item {
+                width: parent.width
+                height: 15
+                Text {
+                  anchors.left: parent.left
+                  anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
+                  text: "ERR_LOG · 60M"
+                  color: root.colAmber
+                  font.family: root.fontSans
+                  font.pixelSize: 11
+                  font.weight: Font.Black
+                  font.letterSpacing: 1.2
+                }
+                Text {
+                  anchors.right: parent.right
+                  anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
+                  text: root.errLogs.length === 0 ? "0 ERR" : (root.errLogs.length + " FAULT")
+                  color: root.errLogs.length === 0 ? root.colGreen : root.colMagiBorder
+                  font.family: root.fontSans
+                  font.pixelSize: 10
+                  font.weight: Font.Black
+                }
+              }
+
+              Text {
+                visible: root.errLogs.length === 0
+                width: parent.width
+                textFormat: Text.PlainText
+                text: "0 FAULTS · LOG CLEAN"
+                color: root.colTealRule
+                font.family: root.fontSans
+                font.pixelSize: 10
+                font.weight: Font.Bold
+                font.letterSpacing: 0.8
+              }
+
+              Repeater {
+                model: root.errLogs
+                Text {
+                  required property string modelData
+                  width: parent.width
+                  textFormat: Text.PlainText
+                  text: modelData
+                  elide: Text.ElideRight
+                  color: modelData.indexOf("FAIL ") === 0 ? "#FF5C54" : root.colAmberBright
+                  font.family: root.fontSans
+                  font.pixelSize: 10
+                  font.weight: Font.Bold
+                }
+              }
             }
           }
         }
@@ -905,8 +1377,8 @@ Item {
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "CPU"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.3
+                textFormat: Text.PlainText; text: "CPU · M01"
+                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
               }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
@@ -930,8 +1402,8 @@ Item {
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "MEM"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.3
+                textFormat: Text.PlainText; text: "MEM · B02"
+                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
               }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
@@ -955,8 +1427,8 @@ Item {
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "TEMP"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.3
+                textFormat: Text.PlainText; text: "TEMP · M01"
+                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
               }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
@@ -979,8 +1451,8 @@ Item {
               width: ledGrid.width - parent.cellW * 3; height: parent.height
               Text {
                 anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "DISK"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.3
+                textFormat: Text.PlainText; text: "DISK · B02"
+                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
               }
               Text {
                 anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
@@ -1028,16 +1500,31 @@ Item {
               anchors.right: parent.right
               height: 18
 
-              Text {
+              Row {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                textFormat: Text.PlainText
-                text: "TELEMETRY · 2M"
-                color: root.colAmber
-                font.family: root.fontSans
-                font.pixelSize: 11
-                font.weight: Font.Black
-                font.letterSpacing: 1.4
+                spacing: 5
+
+                MatisseCanvas {
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 44; height: 16
+                  label: "波形記録"
+                  textColor: root.colAmber
+                  fontPx: 14
+                  xScaleVal: 0.72
+                  alignMode: "left"
+                }
+
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText
+                  text: "· 2M"
+                  color: root.colAmberText
+                  font.family: root.fontSans
+                  font.pixelSize: 11
+                  font.weight: Font.Black
+                  font.letterSpacing: 1.2
+                }
               }
 
               Row {

@@ -1,76 +1,62 @@
-# Design & Engineering Notes: EVA-NERV v4.1 (`IREUL`)
+# Design & Engineering Notes: EVA-NERV v4.3 (`IREUL`)
 
-This document explains the visual direction, information-density decisions, color math, and performance engineering behind **EVA-NERV v4.1 (`IREUL`)** for Omarchy.
+This document explains the visual direction, diegetic terminology mapping, living MAGI animation architecture, color system, and performance engineering behind **EVA-NERV v4.3 (`IREUL`)** for Omarchy.
 
 ## 1. Visual Direction: Episode 13 (*"Lilliputian Hitcher"*)
 
-Most Evangelion desktop rices imitate generic red-and-black mecha warnings or busy EVA-01 purple. Instead, v4.1 anchors directly on *Neon Genesis Evangelion* Episode 13 (`使徒、侵入`), where the 11th Angel — **Ireul**, a nanoscopic biological virus — infiltrates the **MAGI** supercomputer triad.
+Most Evangelion desktop rices imitate generic red-and-black mecha warnings or busy EVA-01 purple. v4.3 anchors directly on *Neon Genesis Evangelion* Episode 13 (`使徒、侵入`), where the 11th Angel — **Ireul**, a nanoscopic biological virus — infiltrates the **MAGI** supercomputer triad.
 
-That single episode supplies a remarkably coherent blueprint for a live system telemetry HUD:
+That single episode supplies a cohesive blueprint for a live system telemetry HUD:
 
 - **Monumental geometry:** `BALTHASAR·2` (tall downward pentagon, top center), `CASPER·3` (bottom left), and `MELCHIOR·1` (bottom right) linked by thick amber bus bars with a floating amber `MAGI` label in the central black triangle.
-- **Organic-meets-rectilinear intrusion:** Rather than scattered decorative blocks, Ireul's colony grows as connected, stepped, crimson-and-black branches radiating off an interior breach spine along the monolith's dark-blue logic grid. Mapping colony size to real load makes pressure immediately visible in peripheral vision — zero reading required.
-- **Editorial framing:** Double teal-green horizontal rules (`#28D898`) anchor the condensed Japanese section headings (`提訴` top-left, `決議` top-right), balancing the central triad without competing for attention.
+- **Living organic-meets-rectilinear intrusion:** Ireul's colony roams smoothly across each monolith's dark-blue logic grid, spawns jumping grid-snapped satellite clusters, and fires rapid staccato micro crimson corruption flicker cells and horizontal CRT distortion tear bars — keeping the supercomputer visually alive without distracting from open windows.
+- **Editorial framing:** Double teal-green horizontal rules (`#28D898`) anchor the condensed Japanese section headings (`提訴` top-left, `決議` top-right), balancing the central triad.
 
-## 2. The Zero-Noise HUD Rule
+## 2. Diegetic NERV Terminology, 100% Real Telemetry
 
-Early prototypes looked convincingly anime-inspired on a screenshot, yet failed as a daily workstation because they kept decorative filler on screen. Every element in v4.1 passed a strict operator audit: *"Does this tell me something real about my machine right now, without duplicating the bar?"*
+Every label borrows Episode 13's authentic command-room vocabulary — zero decorative cosplay filler, zero fake numbers:
 
-| Element (Earlier Draft) | Problem | v4.1 Zero-Noise Replacement |
+| HUD Zone | Label | Live Underlying Signal |
 | :--- | :--- | :--- |
-| `CODE : 263`, `FILE : MAGI_SYS`, `PRIORITY : AAA` | Static anime cosplay strings with zero operational meaning | Real machine essentials: active **Wi-Fi SSID**, **Tailscale/VPN mesh state**, live **battery wattage (or AC)**, and **1-min load average** |
-| `SYNC : 92.9%` / `同調` | Synthetic weighted formula disguised as a real metric | Real **CPU %**, **RAM %**, **power draw**, and **battery remaining** |
-| `NORMAL / SLOW / STOP` button row | Redundant alongside the main verdict stamp | Single iconic double-framed stamp (`可決` / `審議中` / `侵入`) + **one plain-English reason line** (`ALL NOMINAL`, `TAILSCALE DOWN`, `HIGH CPU`, `LOW BATTERY`, etc.) |
-| Large desktop date readout | Duplicated the clock/date already visible in the top bar | Removed |
-| Continuous fake A10 sine-wave oscilloscope | Pretty motion, zero diagnostic value, wasted CPU wakeups | **Real rolling 2-minute CPU + Memory history graph** (30 samples × 4s, zero animation timer) |
-| Top-bar duplicate clock & fake sync badge | Redundant beside Omarchy's native clock | `IREUL \| CPU % · RAM % \| 活動限界 HH:MM · Watts (Battery %)` |
+| Top-Left Hero | `IREUL ▪` | Live health dot (green nominal, gold warning, crimson alert) |
+| Top-Left Network | `LINK_SYS : <SSID>` | Active Wi-Fi SSID (or `WIRED` / `LOST`) |
+| Top-Left Mesh | `TAILSCALE_SYS : ON/OFF` | Live `tailscale0` check (adapts to `VPN_SYS` or `MESH_SYS : DIRECT`) |
+| Top-Left Power | `EX_MODE : OFF · 7.6W` | Evangelion External Mode (`OFF` = internal battery + live watts; `ON` = AC/charging) |
+| Top-Left Load | `PRIORITY : B · 1.71` | Live 1-min load average mapped to `C → B → A → AA → AAA` |
+| Top-Left Fleet (optional) | `FLEET_SYS` | Config-driven Tailscale peer monitor loaded from `~/.config/omarchy/eva-nerv-fleet.json` |
+| Top-Right Stamp | `可決 / 審議中 / 侵入` | 3-pillar consensus verdict across Memory/Disk, Network/Mesh, and CPU/Thermals |
+| Top-Right Pattern | `PATTERN : NOMINAL` | Deterministic plain-English cause (`TAILSCALE OFF`, `HIGH CPU`, `LOW BATTERY`, etc.) |
+| Top-Right Votes | `M·01 \| B·02 \| C·03` | Live vote tile per MAGI brain; active border tracks the incoming bus packet |
+| Top-Right Log | `ERR_LOG · 60M` | Failed systemd units (system + user) and recent `err`-level journal entries |
+| Bottom Meters | `CPU · M01`, `MEM · B02`, `TEMP · M01`, `DISK · B02` | Real utilization tied to its governing MAGI node |
+| Bottom Graph | `波形記録 · 2M` | Real rolling 2-minute CPU + Memory history (30 samples × 4s, zero fake sine waves) |
+| Top Nav Bar | `IREUL \| CPU % · RAM % \| 活動限界 HH:MM · Watts (%)` | Real battery operational limit (`外部電源` when on AC/charging) |
 
-## 3. True 4-Color NERV CRT Palette
+## 3. Keeping Public & Private Data Separated
 
-Standard dark terminal palettes ship royal blue and neon purple ANSI slots. In a translucent terminal floating over a black-amber-cyan MAGI backdrop, those colors break visual cohesion immediately.
+The open-source repository ships **zero hardcoded hostnames or personal network identifiers**. Users who want a live Tailscale fleet readout create `~/.config/omarchy/eva-nerv-fleet.json` locally (modeled on `fleet.example.json`). When that file is absent, `FLEET_SYS` stays hidden cleanly.
 
-v4.1 strips royal blue and neon purple out of the 16-color palette completely:
+## 4. True 4-Color NERV CRT Palette
 
-| Role | Hex | Usage |
-| :--- | :--- | :--- |
-| CRT Void | `#000000` | Background across desktop, bar, popups, terminal, `btop`, T3 Code |
-| Amber-Orange | `#FF9D2E` / `#FF8C00` | Primary foreground, borders, active frame, MAGI bus bars |
-| Gold-Amber (ANSI `blue`) | `#FFD066` | Replaces royal blue for directories, headings, and info accents |
-| Vermilion-Orange (ANSI `magenta`) | `#FF5C1A` | Replaces neon purple for syntax accents and secondary tags |
-| MAGI Ice-Cyan (ANSI `cyan`) | `#38C4FF` / `#4AB3E2` | Monolith base fill, memory series, links |
-| Phosphor Green (ANSI `green`) | `#33FF55` | Nominal CPU, healthy links, `ALL NOMINAL` status |
-| Ireul Crimson (ANSI `red`) | `#FF2A1F` / `#C80010` | Viral intrusion colonies, critical alerts, `侵入` state |
+Standard dark terminal palettes ship royal blue and neon purple ANSI slots, which clash immediately over a black-amber-cyan MAGI backdrop. v4.3 remaps ANSI `blue` → gold-amber (`#FFD066`) and `magenta` → vermilion-orange (`#FF5C1A`), keeping only CRT black (`#000000`), amber-orange (`#FF9D2E`/`#FF8C00`), MAGI ice-cyan (`#38C4FF`/`#4AB3E2`), phosphor green (`#33FF55`), and Ireul crimson (`#FF2A1F`/`#C80010`).
 
-> **Honest caveat:** Terminal apps that emit hardcoded **24-bit TrueColor RGB** escape sequences (rather than ANSI 0–15) bypass `alacritty.toml`'s palette mapping and keep their own colors for those specific spans.
+> **Honest caveat:** Terminal apps that emit hardcoded **24-bit TrueColor RGB** escape sequences bypass `alacritty.toml`'s 16-color palette and keep their own colors for those spans.
 
-## 4. Performance Engineering (Wayland / Quickshell)
+## 5. Performance Engineering (Wayland / Quickshell)
 
-The first animated prototype looked sharp on a desktop monitor but suffered severe overhead on battery-powered integrated graphics:
+Early animated prototypes using HiDPI `ctx.shadowBlur` and `sleep`-based shell polling pegged `quickshell` at **106–133% single-core CPU**. v4.3 achieves rich living motion at a fraction of that cost:
 
-1. **Software `ctx.shadowBlur` on HiDPI `Canvas`:** Drawing blurred strokes every frame inside Qt Quick's CPU-bound 2D canvas saturated a full core (`106–133%` single-core CPU in early measurements).
-   - **Fix:** Eliminated **100%** of `ctx.shadowBlur` calls. Glow effects are replaced with crisp flat fills or lightweight 2-pass layered strokes (one wide low-alpha stroke beneath a thin solid stroke).
-2. **`sleep`-based bash polling:** Spawning `sleep 0.25` inside shell commands to measure `/proc/stat` CPU deltas blocked subprocesses unnecessarily.
-   - **Fix:** Switched to an instant zero-sleep reader that outputs raw `/proc/stat` totals/idle every 4 seconds and computes the delta directly in QML.
-3. **Continuous canvas wave timers:** Redrawing a full oscilloscope canvas at 4–6 FPS kept the UI thread constantly waking up.
-   - **Fix:** Replaced the sine wave with a 30-sample real history graph that repaints **only** when new telemetry arrives (every 4 seconds).
-4. **Compositor blur & drop shadows:** Disabled Hyprland `blur` and `shadow` inside `hyprland.lua` while keeping crisp `opacity = 0.78` terminal translucency — yielding a clear see-through MAGI backdrop with minimal GPU fill-rate cost.
+1. **Zero `ctx.shadowBlur`:** Every glow uses cheap flat fills or 2-pass low-alpha layered strokes.
+2. **GPU-composited motion:** The sequential 3-node bus circuit, 20 rapid staccato micro crimson corruption flicker cells, and 3 horizontal CRT distortion tear bars run as tiny QML `Rectangle` animations — zero canvas repaint overhead!
+3. **Zero-sleep telemetry:** `/proc/stat` CPU deltas are computed in QML every 4 seconds; the 2-minute history graph repaints only when a new sample arrives.
+4. **Zero compositor blur or drop shadows:** `hyprland.lua` delivers `opacity = 0.78` translucent terminals with minimal fill-rate cost.
 
-**Measured impact (v4.1 on an integrated-GPU Linux laptop, battery mode):**
-- Overall system CPU idle rose to **93–95%** (`~1.0–1.5%` user CPU total across cores)
-- Total laptop power draw dropped to **~6.6W** while running the live MAGI backdrop and top-bar HUD
+**Measured v4.3 performance (integrated-GPU Linux laptop, battery mode):**
+- Overall system CPU idle: **91.3–94.3%** (`1.3–3.2%` user CPU total across cores)
+- Total laptop power draw: **~7.6W** while running the live MAGI circuit, roaming virus, flicker, Tailscale fleet monitor, and error log feed
 
-*(Note: Two tiny GPU-composited micro-animations — the amber bus pulse and the `IREUL` status dot — remain enabled for ambient life. On ultra-low-power setups, removing those two `Animation.Infinite` blocks drops `quickshell` idle CPU close to 0%.)*
+## 6. Theme-Gated Plugin Architecture & Symlink Install
 
-## 5. Theme-Gated Plugin Architecture
+Both plugins watch `~/.local/state/omarchy/current/theme.name` via `FileView`. Switching to any theme other than `eva-nerv` hides both plugins and stops every timer immediately.
 
-Both `ireul.eva-deck` and `ireul.eva-bar` watch `~/.local/state/omarchy/current/theme.name` via `FileView`. The moment you switch to any theme other than `eva-nerv`:
-
-- `evaActive` flips to `false`
-- Both windows/pills collapse to hidden (`visible: false`)
-- All polling timers stop immediately (`running: root.evaActive`)
-
-You can keep both plugins enabled permanently in Omarchy without leaking visual artifacts or CPU cycles into your other themes.
-
-## 6. Why `./install.sh` Uses Symlinks
-
-Omarchy treats any folder inside `~/.config/omarchy/themes/` that contains a `.git` directory as an untrusted third-party clone and strips executable or launcher-bearing files (`hyprland.lua`, `alacritty.toml`, `neovim.lua`, `vscode.json`). Cloning elsewhere and symlinking into `~/.config/omarchy/themes/eva-nerv` signals to Omarchy that this is your own audited working copy, preserving crisp `0px` window geometry, zero blur, and translucent terminals cleanly.
+Omarchy treats any theme folder inside `~/.config/omarchy/themes/` containing a `.git` directory as an untrusted clone and strips `.lua` and terminal configs. Cloning elsewhere and running `./install.sh` symlinks your working copy so `hyprland.lua` and `alacritty.toml` remain active.

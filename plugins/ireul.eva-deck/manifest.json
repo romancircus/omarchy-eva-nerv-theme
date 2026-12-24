@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ireul.eva-deck",
   "name": "EVA-NERV IREUL Backdrop",
-  "version": "4.1.0",
+  "version": "4.3.0",
   "author": "romancircus",
-  "description": "Theme-gated Episode 13 MAGI command-deck backdrop with zero-noise real telemetry and rolling 2-minute CPU/memory history. Hidden and idle on all other themes.",
+  "description": "Theme-gated Episode 13 living MAGI command-deck backdrop with sequential 3-node bus transfers, fast creeping Ireul viral colonies, CRT distortion flicker, optional config-driven Tailscale fleet monitor, live systemd error log, and rolling 2-minute CPU/memory history.",
   "kinds": [
     "service"
   ],

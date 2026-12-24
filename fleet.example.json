@@ -1,0 +1,7 @@
+{
+  "peers": [
+    { "label": "MAGI-01", "match": "^server-1" },
+    { "label": "MAGI-02", "match": "^workstation" },
+    { "label": "MAGI-03", "match": "^build-box" }
+  ]
+}
