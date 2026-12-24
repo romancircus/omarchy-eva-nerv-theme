@@ -14,19 +14,19 @@ BarWidget {
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (homeDir + "/.local/state")
   readonly property string themeNamePath: stateHome + "/omarchy/current/theme.name"
 
-  // Episode 13 "IREUL" palette (zero shadowBlur)
+  // Grim desaturated industrial 1995 CRT palette (zero shadowBlur)
   readonly property color colVoid: "#000000"
-  readonly property color colAmber: "#FF8C00"
-  readonly property color colAmberBright: "#FFB347"
-  readonly property color colAmberDim: "#4D2200"
-  readonly property color colAmberText: "#CC6E00"
-  readonly property color colTealRule: "#28D898"
-  readonly property color colMagiCyan: "#4AB3E2"
-  readonly property color colMagiBorder: "#FF3B1F"
-  readonly property color colIreulRed: "#C80010"
-  readonly property color colGoldStamp: "#E8B830"
-  readonly property color colGreen: "#33FF55"
-  readonly property color colInk: "#FFD48A"
+  readonly property color colAmber: "#E07200"
+  readonly property color colAmberBright: "#D98C38"
+  readonly property color colAmberDim: "#3D1B00"
+  readonly property color colAmberText: "#9E5308"
+  readonly property color colTealRule: "#1B7D5D"
+  readonly property color colMagiCyan: "#1E556E"
+  readonly property color colMagiBorder: "#C42E14"
+  readonly property color colIreulRed: "#8F080C"
+  readonly property color colGoldStamp: "#C4921E"
+  readonly property color colGreen: "#2EB04E"
+  readonly property color colInk: "#D99B4E"
 
   readonly property string fontSans: "Liberation Sans"
   readonly property string fontMatisse: "Noto Serif CJK JP"

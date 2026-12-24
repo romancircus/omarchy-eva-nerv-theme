@@ -1,52 +1,47 @@
-# Design & Engineering Notes: EVA-NERV v5.0 (`IREUL`)
+# Design & Engineering Notes: EVA-NERV v5.2 (`IREUL`)
 
-This document explains why earlier static/floating virus drafts felt artificial, and how **v5.0** replaces them with a real **5-state 2D cellular-automaton simulation** over a custom **VLSI silicon microprocessor texture**.
+This document captures the visual discipline behind **v5.2**, explaining why earlier bright cyan/rainbow iterations felt artificial and how the desaturated 1995 military CRT palette + architectural percolation algorithm restores authenticity.
 
-## 1. Why Static Rectangles Failed (and What Changed in v5.0)
+## 1. Killing "Candy / Cyberpunk" Drift
 
-Static blocks and sine-wave-shifted rectangles read immediately as stickers floating on top of flat blue polygons. In *Neon Genesis Evangelion* Episode 13 (`使徒、侵入`), **Ireul** behaves like a real biological/digital percolation process fighting its way across etched silicon pathways.
+Two intermediate experiments revealed what *breaks* the *Neon Genesis Evangelion* Episode 13 (`使徒、侵入`) illusion:
 
-v5.0 splits the central MAGI core into three clean layers:
+- **Over-saturated colors & rainbow widgets:** Bright pastel cyan (`#4AB3E2`), neon mint (`#28D898`), radioactive lime (`#33FF55`), pink flash tips, and differently-colored bottom LED bars made the desktop read like a toy synthwave HUD rather than a 1995 underground command monitor.
+- **Zebra stripes & motherboard clutter:** A dark-navy silicon texture looked like generic cyberpunk hardware, while high-row horizontal stripes cut across the monolith typography.
 
-1. **Static VLSI Silicon Base (`MagiSiliconBaseCanvas`, `0%` ongoing CPU):** Loads `magi_silicon_dark.jpg` — luminous ice-cyan microprocessor traces, IC dies, pin arrays, and 45° chamfered bus lines over dark-navy `#071E30` silicon with CRT scanlines — using distinct crops inside each monolith so no two brains repeat. Framed by double-rail glowing amber conduits and the central inverted `MAGI` triangle.
-2. **Real 5-State Cellular Automaton (`IreulCellularCanvas`, `240ms` @ ~4 FPS, zero `shadowBlur`):**
-   - Each monolith runs its own `36 × 26` cell grid (936 cells per brain) with five living states:
-     - `0` — **Healthy** (transparent, revealing the glowing cyan silicon underneath)
-     - `1` — **Active Frontier** (blazing `#FF3B1F` / `#FF6B47` with occasional razor-thin horizontal scanline tears)
-     - `2` — **Infected** (stepped crimson lattice `#C80010` / `#8A000C`)
-     - `3` — **Necrotic Core** (hollowed-out `#040001` void formed organically inside mature infected clusters)
-     - `4` — **Firewall Spark** (1-tick white-cyan `#E6FAFF` / `#7AE8FF` cross-spark flash where MAGI's firewall counter-attacks and heals a cell back to `0`)
-   - Infection pressure tracks real telemetry per pillar (`BALTHASAR·2` = Memory/Disk, `CASPER·3` = Internet/Tailscale/Fleet, `MELCHIOR·1` = CPU/Thermals), and fresh breach bursts trigger whenever the sequential 3-node bus packet arrives at a monolith's port.
-3. **Dark Cyan-Framed Nameplates (`MagiNameplates`):** Bold amber-gold `BALTHASAR·2`, `CASPER·3`, and `MELCHIOR·1` plates anchored away from the contested breach ports so telemetry stays razor-sharp regardless of cellular activity.
+## 2. The v5.2 Industrial 1995 CRT Palette
 
-## 2. Diegetic NERV Terminology, 100% Real Telemetry
-
-| HUD Zone | Label | Live Underlying Signal |
+| Role | Hex | Purpose |
 | :--- | :--- | :--- |
-| Top-Left | `IREUL ▪` | Live health dot (green / gold / crimson) |
-| Top-Left | `LINK_SYS` | Active Wi-Fi SSID (or `WIRED` / `LOST`) |
-| Top-Left | `TAILSCALE_SYS` | Live `tailscale0` status (adapts to `VPN_SYS` / `MESH_SYS : DIRECT`) |
-| Top-Left | `EX_MODE` | Evangelion External Mode (`OFF` battery + live watts / `ON` AC) |
-| Top-Left | `PRIORITY` | Dynamic load rating (`C → B → A → AA → AAA` + 1-min load) |
-| Top-Left (optional) | `FLEET_SYS` | Config-driven Tailscale peer monitor via `~/.config/omarchy/eva-nerv-fleet.json` |
-| Top-Right | `可決 / 審議中 / 侵入` | 3-pillar consensus verdict stamp |
-| Top-Right | `PATTERN` | Deterministic plain-English cause (`NOMINAL`, `TAILSCALE OFF`, etc.) |
-| Top-Right | `M·01 \| B·02 \| C·03` | Live vote tile per brain; active border tracks the incoming bus packet |
-| Top-Right | `ERR_LOG` | Failed systemd units (system + user) and recent `err`-level journal entries |
-| Bottom Dock | `CPU · M01`, `MEM · B02`, `TEMP · M01`, `DISK · B02` | Real utilization tied to its governing MAGI node |
-| Bottom Graph | `波形記録 · 2M` | Real rolling 2-minute CPU + Memory history (30 samples × 4s) |
-| Top Nav Bar | `IREUL \| CPU % · RAM % \| 活動限界 HH:MM · Watts (%)` | Real battery operational limit (`外部電源` on AC) |
+| CRT Void | `#000000` | Background across desktop, bar, popups, terminal, `btop`, T3 Code |
+| Burnt CRT Amber | `#E07200` / `#D98C38` | Structural typography, bus bars, unified LED meters, active borders |
+| Recessed Amber | `#9E5308` / `#3D1B00` | Quiet metadata, hairline dividers, inactive switch borders |
+| Dark CRT Teal | `#1B7D5D` | Double horizontal rules under `提訴` and `決議` |
+| Gunmetal Steel-Blue | `#1E556E` | MAGI monolith slabs (`BALTHASAR·2`, `CASPER·3`, `MELCHIOR·1`) |
+| Rust-Crimson Border | `#B02A14` / `#C42E14` | Monolith perimeter and critical warnings |
+| Dried-Blood Crimson | `#8F080C` | Fused Ireul viral colonies |
+| Muted Brass | `#C4921E` | Warning / deliberation states |
+| Muted Phosphor Green | `#2EB04E` | Healthy link / online indicators only |
 
-## 3. Performance Measurements (Wayland / Quickshell)
+## 3. Architectural 2D Percolation Algorithm (`IreulAnimeMagiCanvas`)
 
-Removing `ctx.shadowBlur` and separating the static silicon canvas from the flat-`fillRect` cellular canvas keeps performance efficient even with live cellular animation across all 3 monoliths:
+Each monolith runs a calm `16 × 24` anisotropic percolation grid (`750ms` tick, zero `shadowBlur`):
 
-- **Overall CPU idle:** **88.6–91.7%** (`3.2–4.5%` user CPU total across cores)
-- **Battery draw:** **~8.2W** total laptop power draw (zero compositor blur, zero drop shadows, zero `sleep`-based polling)
-- **Theme-gated:** Switching to any theme other than `eva-nerv` hides both plugins and halts every timer immediately.
+- **Connected growth:** Horizontal spread runs `2.6×` faster than vertical spread, seeded at the inner bus edges so viral clusters grow into connected stepped shelves rather than scattered dots.
+- **3-pass fused flat rendering:**
+  1. Pure `#000000` outer silhouette (`+1.5px` expansion) merges touching cells into one sharp anime shape.
+  2. Flat dried-blood crimson `#8F080C` (with a 1-tick `#B81812` leading tip).
+  3. Sparse bold `#000000` core voids carved **only** inside solid `2×2` interior blocks — eliminating zebra striping.
+- **Restrained scale:** Normal/idle load keeps infection compact near the inner bus ports so pure-black `BALTHASAR·2`, `CASPER·3`, and `MELCHIOR·1` titles stay razor-sharp without artificial outlines or pill boxes.
 
-## 4. Public / Private Separation & Symlink Install
+## 4. Diegetic NERV Telemetry & Privacy Separation
 
-Zero personal hostnames or network identifiers live in this repository. Copy `fleet.example.json` to `~/.config/omarchy/eva-nerv-fleet.json` to monitor your own Tailscale fleet.
+Every label maps deterministically to real telemetry: `IREUL`, `LINK_SYS`, `TAILSCALE_SYS` (or `VPN_SYS` / `MESH_SYS : DIRECT`), `EX_MODE` (battery watts / AC), `PRIORITY` (`C → AAA` + 1-min load), optional `FLEET_SYS`, `PATTERN`, recessed `M·01 / B·02 / C·03` switches, clean-margin `ERR_LOG`, unified amber `CPU · M01 / MEM · B02 / TEMP · M01 / DISK · B02` LEDs, real 2-minute `波形記録 · 2M` history graph, and red `活動限界` battery limit in the top bar.
 
-Omarchy strips `.lua` and terminal configs from theme directories containing `.git`, so `./install.sh` symlinks your working copy to keep `hyprland.lua` and `alacritty.toml` active.
+Zero personal hostnames or network identifiers ship in this repo — copy `fleet.example.json` to `~/.config/omarchy/eva-nerv-fleet.json` locally to monitor your own Tailscale fleet.
+
+## 5. Performance & Theme Gating
+
+Zero `ctx.shadowBlur`, zero compositor blur, zero drop shadows, zero `sleep` polling, and a calm `750ms` cellular tick keep CPU and battery usage minimal on integrated-GPU laptops. Switching away from `eva-nerv` immediately hides both plugins and halts all timers.
+
+Omarchy strips `.lua` and terminal configs from theme directories containing `.git`; `./install.sh` symlinks your working copy so `hyprland.lua` and `alacritty.toml` remain active.
