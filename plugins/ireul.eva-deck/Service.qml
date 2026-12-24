@@ -287,9 +287,9 @@ Item {
     }
   }
 
-  // Snappy 450ms hybrid vein-pulse & live CRT hex-dump mutation tick (zero shadowBlur)
+  // Snappy 280ms (~3.6 FPS) CRT sync-tear & live hex-dump mutation tick (zero shadowBlur)
   Timer {
-    interval: 450
+    interval: 280
     running: root.evaActive
     repeat: true
     onTriggered: root.virusTick = (root.virusTick + 1) % 100000
@@ -395,10 +395,9 @@ Item {
     }
   }
 
-  // v5.3 Option 1 + Option 2 Hybrid Episode 13 MAGI Stage (zero shadowBlur)
-  // - Option 2: Algorithmic recursive pitch-black & dried-blood crimson bio-circuit vein corrosion
-  // - Option 1: Horizontal CRT sync-tear gashes with shifted scanline slivers & live crimson hex dumps
-  component IreulHybridMagiCanvas: Canvas {
+  // v5.4 Pure Option 1 Episode 13 MAGI Stage: CRT Sync-Tear & Live Hex-Dump Intrusion
+  // Zero bio-veins, zero shadowBlur, zero gradients — grim 1995 NERV mainframe corruption
+  component IreulSyncTearCanvas: Canvas {
     property int tick: 0
     property int pulseLeg: -1
     property int focusNode: 0
@@ -416,99 +415,40 @@ Item {
     property string metaC: ""
     property string metaM: ""
 
-    property real curReachB: 0.56
-    property real curReachC: 0.50
-    property real curReachM: 0.52
     property real surgeB: 0.0
     property real surgeC: 0.0
     property real surgeM: 0.0
 
-    property var treeB: []
-    property var treeC: []
-    property var treeM: []
-
-    function makeRng(seed) {
-      var s = seed >>> 0
-      return function() {
-        s = (s + 0x6D2B79F5) >>> 0
-        var t = Math.imul(s ^ (s >>> 15), 1 | s)
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-      }
-    }
-
-    // Build jagged organic branching capillary vein tree anchored at a MAGI bus port
-    function buildVeinTree(seed, rootX, rootY, baseAngle, spreadAngle, baseLen, maxDepth, trunks) {
-      var rng = makeRng(seed)
-      var segs = []
-
-      function grow(x, y, ang, len, depth, dist) {
-        if (depth <= 0 || segs.length >= 230) return
-        var steps = depth >= 4 ? 3 : 2
-        var cx = x, cy = y, ca = ang
-        var dAccum = dist
-        for (var k = 0; k < steps; k++) {
-          var stepLen = (len / steps) * (0.78 + rng() * 0.44)
-          // Subtle jagged biological kink along circuit lines
-          ca += (rng() - 0.5) * (depth >= 4 ? 0.34 : 0.52)
-          var nx = cx + Math.cos(ca) * stepLen
-          var ny = cy + Math.sin(ca) * stepLen
-          dAccum += stepLen
-          segs.push({ x1: cx, y1: cy, x2: nx, y2: ny, depth: depth, dist: dAccum })
-          cx = nx; cy = ny
-          // Occasional mid-branch lateral capillary
-          if (depth >= 3 && rng() < 0.36 && segs.length < 230) {
-            var side = rng() < 0.5 ? -1 : 1
-            grow(cx, cy, ca + side * (0.42 + rng() * 0.55), len * 0.60, depth - 2, dAccum)
-          }
-        }
-        var kids = depth >= 4 ? 2 : (rng() < 0.72 ? 2 : 1)
-        for (var b = 0; b < kids; b++) {
-          var dir = kids === 2 ? (b === 0 ? -1 : 1) : (rng() < 0.5 ? -1 : 1)
-          var childAng = ca + dir * (0.28 + rng() * 0.58)
-          grow(cx, cy, childAng, len * (0.64 + rng() * 0.20), depth - 1, dAccum)
-        }
-      }
-
-      for (var t = 0; t < trunks; t++) {
-        var frac = trunks === 1 ? 0 : (t / (trunks - 1) - 0.5)
-        var a0 = baseAngle + frac * spreadAngle + (rng() - 0.5) * 0.14
-        grow(rootX + frac * 18, rootY, a0, baseLen * (0.85 + rng() * 0.35), maxDepth, 0)
-      }
-      return segs
+    // Allocation-free deterministic hash in [0, 1)
+    function h01(a, b, c) {
+      var x = (a * 374761393 + b * 668265263 + c * 2147483647) | 0
+      x = Math.imul(x ^ (x >>> 13), 1274126177)
+      x = x ^ (x >>> 16)
+      return (x >>> 0) / 4294967296
     }
 
     function hex2(n) {
-      var v = Math.max(0, Math.min(255, Math.floor(n)))
+      var v = ((Math.floor(n) % 256) + 256) % 256
       return v.toString(16).toUpperCase().padStart(2, "0")
     }
     function hex4(n) {
-      var v = ((n % 65536) + 65536) % 65536
+      var v = ((Math.floor(n) % 65536) + 65536) % 65536
       return v.toString(16).toUpperCase().padStart(4, "0")
     }
 
-    Component.onCompleted: {
-      treeB = buildVeinTree(1301, 0, -6, -Math.PI / 2, 1.85, 62, 5, 5)
-      treeC = buildVeinTree(1303, -94, 58, Math.PI - 0.18, 1.65, 68, 5, 4)
-      treeM = buildVeinTree(1307, 94, 58, 0.18, 1.65, 68, 5, 4)
-      requestPaint()
-    }
+    Component.onCompleted: requestPaint()
 
     onTickChanged: {
-      var tB = Math.max(0.46, Math.min(0.96, 0.44 + loadB * 0.44)) + surgeB
-      var tC = (voteC === "REJECT" ? 0.98 : Math.max(0.42, Math.min(0.94, 0.40 + loadC * 0.42))) + surgeC
-      var tM = Math.max(0.44, Math.min(0.96, 0.42 + loadM * 0.46)) + surgeM
-      curReachB += (tB - curReachB) * 0.25
-      curReachC += (tC - curReachC) * 0.25
-      curReachM += (tM - curReachM) * 0.25
-      surgeB *= 0.62; surgeC *= 0.62; surgeM *= 0.62
+      surgeB *= 0.65
+      surgeC *= 0.65
+      surgeM *= 0.65
       requestPaint()
     }
 
     onPulseLegChanged: {
-      if (pulseLeg === 0) surgeM = 0.12
-      else if (pulseLeg === 1) surgeB = 0.12
-      else if (pulseLeg === 2) surgeC = 0.12
+      if (pulseLeg === 0) surgeM = 1.0
+      else if (pulseLeg === 1) surgeB = 1.0
+      else if (pulseLeg === 2) surgeC = 1.0
     }
 
     onVoteBChanged: requestPaint()
@@ -533,29 +473,82 @@ Item {
       function px(vx) { return cx + vx * u }
       function py(vy) { return cy + vy * u }
 
-      // 1. Three single burnt-amber MAGI bus bars
-      function drawBus(x1, y1, x2, y2) {
-        ctx.strokeStyle = "rgba(224, 114, 0, 0.24)"
-        ctx.lineWidth = Math.max(6, 11 * u)
+      // Per-monolith CRT spasm level (0 = baseline static, 1 = active glitch, 2 = violent tear spasm)
+      function spasmFor(nodeId, load, surge, vote) {
+        if (vote === "REJECT") return h01(tick, nodeId, 97) < 0.35 ? 2 : 1
+        var p1 = 0.22 + load * 0.24 + (errCount > 0 ? 0.10 : 0)
+        if (surge > 0.55 || h01(tick, nodeId, 97) < 0.11) return 2
+        if (surge > 0.25 || h01(tick, nodeId, 91) < p1) return 1
+        return 0
+      }
+
+      var spB = spasmFor(1, loadB, surgeB, voteB)
+      var spC = spasmFor(2, loadC, surgeC, voteC)
+      var spM = spasmFor(0, loadM, surgeM, voteM)
+
+      var monoFont = "700 " + Math.max(7, Math.round(7.8 * u)) + "px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
+
+      // 1. Burnt-Amber MAGI Bus Bars + Option 1 Directional Relay Triangles + Live Crimson Interference
+      function drawBus(x1, y1, x2, y2, legId) {
+        ctx.strokeStyle = "rgba(224, 114, 0, 0.22)"
+        ctx.lineWidth = Math.max(6, 10.5 * u)
         ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
         ctx.strokeStyle = "#E07200"
-        ctx.lineWidth = Math.max(3, 5.2 * u)
+        ctx.lineWidth = Math.max(2.5, 4.8 * u)
         ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
         ctx.strokeStyle = "#D99B4E"
-        ctx.lineWidth = Math.max(1, 1.3 * u)
+        ctx.lineWidth = Math.max(1, 1.2 * u)
         ctx.beginPath(); ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); ctx.stroke()
-      }
-      drawBus(-118, -46, -158, -12)
-      drawBus(118, -46, 158, -12)
-      drawBus(-92, 118, 92, 118)
 
-      // 2. Monolith clipped base + Option 2 recursive bio-circuit veins
-      function drawMonolithBase(pts, box, tree, rootX, rootY, reach, vote, isFocused) {
+        // Flickering crimson static ticks on active bus leg
+        if (focusNode === legId) {
+          var nTicks = 2 + Math.floor(h01(tick, legId, 211) * 3)
+          for (var ti = 0; ti < nTicks; ti++) {
+            var frac = 0.14 + h01(tick, legId * 17 + ti, 223) * 0.72
+            var tx = px(x1 + (x2 - x1) * frac)
+            var ty = py(y1 + (y2 - y1) * frac)
+            var tw = (10 + h01(tick, legId * 19 + ti, 227) * 20) * u
+            var th = Math.max(1.2, (1.2 + h01(tick, ti, 229) * 1.4) * u)
+            var ox = (h01(tick, legId * 23 + ti, 233) - 0.5) * 12 * u
+            ctx.fillStyle = (ti % 2 === 0) ? "#C42E14" : "#8F080C"
+            ctx.fillRect(tx - tw * 0.5 + ox, ty - th * 0.5, tw, th)
+          }
+        }
+      }
+
+      function drawRelayTriangle(vx, vy, angleRad, sz) {
+        ctx.save()
+        ctx.translate(px(vx), py(vy))
+        ctx.rotate(angleRad)
+        var s = sz * u
+        ctx.beginPath()
+        ctx.moveTo(s, 0)
+        ctx.lineTo(-s * 0.72, -s * 0.68)
+        ctx.lineTo(-s * 0.72, s * 0.68)
+        ctx.closePath()
+        ctx.fillStyle = "#3D1B00"
+        ctx.fill()
+        ctx.strokeStyle = "#E07200"
+        ctx.lineWidth = Math.max(1.1, 1.5 * u)
+        ctx.stroke()
+        ctx.restore()
+      }
+
+      drawBus(-118, -46, -158, -12, 2)
+      drawBus(118, -46, 158, -12, 1)
+      drawBus(-92, 118, 92, 118, 0)
+
+      // Subtle Option 1 directional relay arrowheads flanking buses (clear of MAGI at 0,52)
+      drawRelayTriangle(-138, -29, 2.43, 8.5)
+      drawRelayTriangle(138, -29, -2.43, 8.5)
+      drawRelayTriangle(-1, 118, 0, 8.5)
+
+      // 2. Monolith Base Slab + Etched 5x6 Schematic Grid + Scanline Noise + Rust-Crimson Perimeter
+      function drawMonolithBase(pts, box, vote, isFocused) {
         var isReject = vote === "REJECT"
         var bx = px(box[0]), by = py(box[1])
         var bw = (box[2] - box[0]) * u
         var bh = (box[3] - box[1]) * u
-        var maxDist = Math.max(180, 260 * reach)
 
         ctx.save()
         ctx.beginPath()
@@ -566,8 +559,8 @@ Item {
         ctx.fill()
         ctx.clip()
 
-        // Subtle dark etched 5x6 schematic grid
-        ctx.strokeStyle = isReject ? "rgba(20, 0, 0, 0.45)" : "rgba(6, 22, 32, 0.40)"
+        // Etched 5x6 schematic grid (global scanlines moved to static overlay Canvas for low CPU)
+        ctx.strokeStyle = isReject ? "rgba(20, 0, 0, 0.45)" : "rgba(6, 22, 32, 0.42)"
         ctx.lineWidth = 1
         for (var gx = 1; gx < 5; gx++) {
           var lx = bx + (bw * gx) / 5
@@ -578,144 +571,263 @@ Item {
           ctx.beginPath(); ctx.moveTo(bx, ly); ctx.lineTo(bx + bw, ly); ctx.stroke()
         }
 
-        // Subtle dark corroded root bleed right around the bus entry port
-        ctx.fillStyle = "rgba(0, 0, 0, 0.46)"
-        ctx.beginPath()
-        ctx.arc(px(rootX), py(rootY), (30 + reach * 18) * u, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.fillStyle = "rgba(143, 8, 12, 0.48)"
-        ctx.beginPath()
-        ctx.arc(px(rootX), py(rootY), (22 + reach * 12) * u, 0, Math.PI * 2)
-        ctx.fill()
-
-        // Pass A: Dried-blood crimson #8F080C corrosion sheath around branching veins
-        ctx.lineCap = "square"
-        for (var a = 0; a < tree.length; a++) {
-          var sA = tree[a]
-          if (sA.dist > maxDist) continue
-          ctx.strokeStyle = isReject ? "#3A0204" : "#8F080C"
-          ctx.lineWidth = Math.max(1.2, (sA.depth * 0.92 + 0.6) * u)
-          ctx.beginPath()
-          ctx.moveTo(px(sA.x1), py(sA.y1))
-          ctx.lineTo(px(sA.x2), py(sA.y2))
-          ctx.stroke()
-        }
-
-        // Pass B: Razor-sharp pitch-black #000000 capillary vein cores
-        for (var b = 0; b < tree.length; b++) {
-          var sB = tree[b]
-          if (sB.dist > maxDist) continue
-          ctx.strokeStyle = "#000000"
-          ctx.lineWidth = Math.max(0.7, (sB.depth * 0.52) * u)
-          ctx.beginPath()
-          ctx.moveTo(px(sB.x1), py(sB.y1))
-          ctx.lineTo(px(sB.x2), py(sB.y2))
-          ctx.stroke()
-        }
-
-        // Pass C: Subtle pulsing burnt-crimson growing tips on active outer capillaries
-        ctx.fillStyle = "#C42E14"
-        for (var p = 0; p < tree.length; p++) {
-          var sP = tree[p]
-          if (sP.dist > maxDist - 26 && sP.dist <= maxDist && ((p + tick) % 5 === 0)) {
-            ctx.fillRect(px(sP.x2) - 1.5, py(sP.y2) - 1.5, Math.max(2.5, 3.2 * u), Math.max(2.5, 3.2 * u))
-          }
-        }
-
         ctx.restore()
 
-        // 3. Burnt rust-crimson monolith perimeter
+        // Rust-crimson double-pass border (zero shadowBlur)
         ctx.beginPath()
         ctx.moveTo(px(pts[0][0]), py(pts[0][1]))
         for (var j = 1; j < pts.length; j++) ctx.lineTo(px(pts[j][0]), py(pts[j][1]))
         ctx.closePath()
-        ctx.strokeStyle = isFocused ? "rgba(196, 46, 20, 0.45)" : "rgba(143, 8, 12, 0.35)"
-        ctx.lineWidth = Math.max(4, (isFocused ? 6.8 : 5.6) * u)
+        ctx.strokeStyle = isFocused ? "rgba(196, 46, 20, 0.48)" : "rgba(143, 8, 12, 0.36)"
+        ctx.lineWidth = Math.max(4, (isFocused ? 6.6 : 5.4) * u)
         ctx.stroke()
         ctx.strokeStyle = isFocused ? "#D94524" : "#B02A14"
         ctx.lineWidth = Math.max(1.5, (isFocused ? 2.4 : 2.0) * u)
         ctx.stroke()
       }
 
-      // 4. Option 1 unclipped horizontal CRT sync-tear gashes + live crimson hex-dump injection
-      function drawSyncTear(vxLeft, vxRight, vy, heightU, bleedL, bleedR, seed, hexLabel, callout, calloutSide) {
-        var jitterY = ((tick + seed) % 7 === 0) ? ((seed % 2 === 0 ? 1 : -1) * 3) : 0
-        var shiftX = (((tick * 3 + seed) % 5) - 2) * 3.5
-        var ty = py(vy + jitterY)
-        var th = Math.max(7, heightU * u)
-        var lx = px(vxLeft - bleedL + shiftX * 0.4)
-        var rx = px(vxRight + bleedR + shiftX * 0.4)
-        var tw = rx - lx
+      // 3. Unclipped Horizontal Edge Sync-Tear Cutouts & Sheared Monolith Slivers
+      function drawEdgeShear(vxEdge, vy, sideSign, hU, maxShiftU, seed, spasm) {
+        var jY = (h01(tick, seed, 31) - 0.5) * (2.5 + spasm * 3.0)
+        var sMag = (10 + h01(tick, seed, 37) * (maxShiftU - 10) + spasm * 8)
+        var ty = py(vy + jY)
+        var th = Math.max(3, (hU + spasm * 1.4) * u)
+        var cutW = (24 + h01(tick, seed, 41) * 26 + spasm * 10) * u
+        var edgeX = px(vxEdge)
 
-        // Pitch-black horizontal tear gash
+        // Pitch-black notched cutout biting across perimeter border & edge slab
+        var cutX = sideSign > 0 ? edgeX - cutW * 0.72 : edgeX - cutW * 0.28
         ctx.fillStyle = "#000000"
-        ctx.fillRect(lx, ty, tw, th)
+        ctx.fillRect(cutX, ty, cutW, th)
 
-        // Shifted gunmetal steel-blue horizontal CRT scanline slivers (hardware sync tear!)
+        // Displaced steel-blue slab sliver shifted sideways into void
+        var shW = (18 + h01(tick, seed, 43) * 26 + spasm * 8) * u
+        var shX = sideSign > 0 ? edgeX + (sMag * 0.35) * u : edgeX - shW - (sMag * 0.35) * u
+        var shH = Math.max(2, th * 0.55)
         ctx.fillStyle = "#1E556E"
-        ctx.fillRect(px(vxLeft + shiftX * 1.4), ty - 1.5, (vxRight - vxLeft) * 0.38 * u, Math.max(1.2, 2.0 * u))
-        ctx.fillRect(px(vxRight - (vxRight - vxLeft) * 0.28 - shiftX), ty + th - 1.0, (vxRight - vxLeft) * 0.28 * u, Math.max(1.2, 2.0 * u))
+        ctx.fillRect(shX, ty + (th - shH) * 0.35, shW, shH)
 
-        // Razor-thin crimson static streaks framing top & bottom of torn gash (keeps hex dump razor-crisp!)
-        ctx.fillStyle = "#8F080C"
-        ctx.fillRect(lx - 8 * u, ty + 1, tw * 0.72, Math.max(1.2, 1.8 * u))
-        ctx.fillStyle = "#C42E14"
-        ctx.fillRect(lx + tw * 0.22, ty + th - Math.max(1.5, 2.0 * u), tw * 0.78 + 6 * u, Math.max(1.0, 1.5 * u))
+        // Sheared rust-crimson border chip at outer tip of displaced slab
+        ctx.fillStyle = spasm >= 2 ? "#E04A2A" : "#B02A14"
+        var chipX = sideSign > 0 ? shX + shW - 2.4 * u : shX
+        ctx.fillRect(chipX, ty + (th - shH) * 0.35, Math.max(1.8, 2.4 * u), shH)
 
-        // Live mutating blood-crimson monospace hex dump inside torn crack
-        var addr = hex4(0x7F40 + seed * 0x110 + (tick * 4))
-        var b1 = hex2(cpuInt + tick * 3 + seed)
-        var b2 = hex2(memInt + tick * 5 + seed * 2)
-        var b3 = hex2(tempInt + (tick % 17))
-        var b4 = hex2(0x4E + errCount * 7 + (tick % 9))
-        var dumpStr = hexLabel + " " + addr + ": " + b1 + " " + b2 + " " + b3 + " " + b4
+        // Secondary hairline dark-crimson tear smear
+        var stW = (22 + h01(tick, seed, 47) * 34) * u
+        var stX = sideSign > 0 ? edgeX - stW * 0.55 : edgeX - stW * 0.45
+        ctx.fillStyle = (spasm >= 1 && h01(tick, seed, 53) < 0.5) ? "#C42E14" : "#8F080C"
+        ctx.fillRect(stX, ty + th * 0.15, stW, Math.max(1.1, 1.6 * u))
 
-        var fontPx = Math.max(7, Math.round(8.5 * u))
-        ctx.font = "700 " + fontPx + "px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
-        ctx.textBaseline = "middle"
-        ctx.textAlign = "left"
-        ctx.fillStyle = "#C42E14"
-        ctx.fillText(dumpStr, px(vxLeft + 6) + shiftX * 0.3, ty + th * 0.50)
-
-        // Optional outer callout right beside the tear bleeding into the black void
-        if (callout) {
-          ctx.fillStyle = "#B02A14"
-          if (calloutSide === "left") {
-            ctx.textAlign = "right"
-            ctx.fillText(callout, lx - 6 * u, ty + th * 0.50)
-          } else {
-            ctx.textAlign = "left"
-            ctx.fillText(callout, rx + 6 * u, ty + th * 0.50)
-          }
+        // Extra violent black slice on spasm === 2
+        if (spasm >= 2) {
+          var exY = ty + (h01(tick, seed, 59) < 0.5 ? -5 : th + 3) * u
+          ctx.fillStyle = "#000000"
+          ctx.fillRect(cutX - 6 * u, exY, cutW + 12 * u, Math.max(2, 3.2 * u))
         }
       }
 
-      // Draw all 3 monolith bases + recursive bio-circuit veins
+      // 4. Option 1 Heavy Multi-Row Jagged CRT Corruption & Live Hex-Dump Injection Bands
+      var streakColors = ["#590508", "#8F080C", "#B81812", "#C42E14", "#000000"]
+
+      function makeDumpLine(seed, rIdx, t) {
+        var addr = hex4(0x7F40 + seed * 0x130 + rIdx * 0x10 + (t * 4))
+        var b1 = hex2(cpuInt + t * 7 + seed * 11 + rIdx * 3)
+        var b2 = hex2(memInt + t * 5 + seed * 17 + rIdx * 13)
+        var b3 = hex2(tempInt + (t * 3 + rIdx * 5) % 97)
+        var b4 = hex2(0x4E + errCount * 11 + ((t + rIdx) * 19))
+        var b5 = hex2(0x8C + t * 13 + seed * 3 + rIdx * 7)
+        var b6 = hex2(0x19 + t * 9 + rIdx * 23)
+        var mode = (seed + rIdx) % 4
+        if (mode === 0) return "0x" + addr + ": 4E 45 52 56  " + b1 + " " + b2 + " " + b3 + " " + b4 + "  ERR_SYNC 0x0013"
+        if (mode === 1) return b1 + " " + b2 + " " + b3 + " " + b4 + "  MEM_DUMP: 0x" + addr + "  SV3_ERR_SYNC"
+        if (mode === 2) return "0x" + addr + ": " + b5 + " " + b6 + " 00 13  ADDR_FAULT 0x4B2C  CORRUPT"
+        return "FF 0A 8C 19  " + b1 + " " + b2 + " " + b5 + " " + b6 + "  STATUS: CORRUPTED"
+      }
+
+      function drawCorruptionBand(vxL, vxR, vyTop, rows, rowPitchU, bleedLMax, bleedRMax, seed, spasm, taperMode) {
+        var totalH = rows * rowPitchU
+        var bandW = vxR - vxL
+        var baseShift = (h01(tick, seed, 61) - 0.5) * (5 + spasm * 9)
+
+        // Sub-pass A: Staggered jagged pitch-black CRT tear cutouts per row
+        for (var r = 0; r < rows; r++) {
+          var rowSeed = seed * 31 + r * 7
+          var taper = 0
+          if (taperMode === "balthasar") {
+            // Match BALTHASAR lower tapered waist cleanly
+            taper = r >= 2 ? (r - 1) * 14 : 0
+          }
+          var rL = vxL + taper - h01(tick, rowSeed, 67) * Math.min(bleedLMax, 18 + spasm * 10)
+          var rR = vxR - taper + h01(tick, rowSeed, 71) * Math.min(bleedRMax, 18 + spasm * 10)
+          var rShift = baseShift + (h01(tick, rowSeed, 73) - 0.5) * (8 + spasm * 12)
+          var ry = py(vyTop + r * rowPitchU)
+          var rh = Math.max(8, (rowPitchU + 1.2) * u)
+          // Clamp bleed hard so we NEVER encroach on FLEET_SYS / ERR_LOG
+          var xStart = Math.max(vxL - bleedLMax, rL + rShift)
+          var xEnd = Math.min(vxR + bleedRMax, rR + rShift)
+
+          ctx.fillStyle = (r % 2 === 0 || h01(tick, rowSeed, 79) < 0.72) ? "rgba(0, 0, 0, 0.94)" : "rgba(18, 2, 3, 0.86)"
+          ctx.fillRect(px(xStart), ry, (xEnd - xStart) * u, rh)
+
+          // Deep dried-crimson interior CRT bruise strip behind hex text
+          if (h01(tick, rowSeed, 83) < 0.65) {
+            var bruW = (xEnd - xStart) * (0.28 + h01(tick, rowSeed, 89) * 0.48) * u
+            var bruX = px(xStart) + h01(tick, rowSeed, 93) * Math.max(0, (xEnd - xStart) * u - bruW)
+            ctx.fillStyle = "rgba(89, 5, 8, 0.42)"
+            ctx.fillRect(bruX, ry + 1, bruW, Math.max(2, rh - 2))
+          }
+        }
+
+        // Sub-pass B: Displaced steel-blue #1E556E & rust-crimson #B02A14 shards sliced sideways
+        var nShards = 3 + spasm * 2
+        for (var sh = 0; sh < nShards; sh++) {
+          var sSeed = seed * 43 + sh * 13
+          var sRow = Math.floor(h01(tick, sSeed, 101) * rows)
+          var syS = py(vyTop + sRow * rowPitchU + h01(tick, sSeed, 103) * (rowPitchU * 0.55))
+          var shH = Math.max(1.8, (1.8 + h01(tick, sSeed, 107) * 3.4) * u)
+          var shW = (20 + h01(tick, sSeed, 109) * 48) * u
+          var sidePick = h01(tick, sSeed, 113) < 0.5 ? -1 : 1
+          var maxBleedSide = sidePick < 0 ? bleedLMax : bleedRMax
+          var rawX = sidePick < 0
+            ? vxL - Math.min(maxBleedSide, 10 + h01(tick, sSeed, 127) * (18 + spasm * 10))
+            : vxR - (shW / u) * 0.55 + Math.min(maxBleedSide, 10 + h01(tick, sSeed, 127) * (18 + spasm * 10))
+          var clampedX = Math.max(vxL - bleedLMax, Math.min(vxR + bleedRMax - (shW / u), rawX))
+          ctx.fillStyle = sh % 3 === 0 ? "#B02A14" : "#1E556E"
+          ctx.fillRect(px(clampedX), syS, shW, shH)
+        }
+
+        // Helper to draw horizontal CRT static smears interlaced behind & over hex text
+        function drawStaticStreaks(count, offsetSeed, maxThickU, allowBlack) {
+          for (var st = 0; st < count; st++) {
+            var kSeed = seed * 61 + (st + offsetSeed) * 17
+            var stY = py(vyTop - 3 + h01(tick, kSeed, 151) * (totalH + 6))
+            var stH = Math.max(0.8, (0.75 + h01(tick, kSeed, 157) * maxThickU) * u)
+            var xA = vxL - Math.min(bleedLMax, h01(tick, kSeed, 163) * (bleedLMax + 6))
+            var xB = vxR + Math.min(bleedRMax, h01(tick, kSeed, 167) * (bleedRMax + 6))
+            var modeS = h01(tick, kSeed, 173)
+            var sx0, sx1
+            if (modeS < 0.34) {
+              sx0 = xA
+              sx1 = vxL + bandW * (0.28 + h01(tick, kSeed, 179) * 0.45)
+            } else if (modeS < 0.68) {
+              sx0 = vxR - bandW * (0.28 + h01(tick, kSeed, 181) * 0.45)
+              sx1 = xB
+            } else {
+              sx0 = xA + bandW * h01(tick, kSeed, 191) * 0.32
+              sx1 = xB - bandW * h01(tick, kSeed, 193) * 0.32
+            }
+            var maxIdx = allowBlack ? streakColors.length : (streakColors.length - 1)
+            var ci = Math.floor(h01(tick, kSeed, 197) * maxIdx)
+            if (spasm >= 2 && ci === 3 && h01(tick, kSeed, 199) > 0.65) {
+              ctx.fillStyle = "#E04A2A"
+            } else {
+              ctx.fillStyle = streakColors[ci]
+            }
+            ctx.fillRect(px(sx0), stY, Math.max(6, (sx1 - sx0) * u), stH)
+          }
+        }
+
+        // Sub-pass C1: Background crimson/black static bed behind hex dump text
+        drawStaticStreaks(8 + (spasm === 2 ? 6 : spasm * 3), 0, 1.35, true)
+
+        // Sub-pass C2: Dense stacked rows of live mutating blood-crimson monospace hex dumps
+        ctx.font = monoFont
+        ctx.textBaseline = "middle"
+        ctx.textAlign = "left"
+        for (var tr = 0; tr < rows; tr++) {
+          var tSeed = seed * 53 + tr * 11
+          var lineText = makeDumpLine(seed, tr, tick)
+          var tShift = (h01(tick, tSeed, 137) - 0.5) * (6 + spasm * 10)
+          var taperPad = (taperMode === "balthasar" && tr >= 2) ? (tr - 1) * 18 : 8
+          var txtX = px(vxL + taperPad + tShift)
+          var txtY = py(vyTop + tr * rowPitchU + rowPitchU * 0.52)
+
+          // Clip text horizontally strictly inside the band + safe bleed
+          ctx.save()
+          ctx.beginPath()
+          ctx.rect(px(vxL - Math.min(bleedLMax, 10)), py(vyTop + tr * rowPitchU), (bandW + Math.min(bleedLMax, 10) + Math.min(bleedRMax, 10)) * u, Math.max(9, (rowPitchU + 1.5) * u))
+          ctx.clip()
+
+          var colPick = h01(tick, tSeed, 139)
+          if (spasm >= 2 && colPick > 0.68) ctx.fillStyle = "#E04A2A"
+          else if (colPick > 0.35) ctx.fillStyle = "#C93518"
+          else ctx.fillStyle = "#A41812"
+          ctx.fillText(lineText, txtX, txtY)
+          ctx.restore()
+        }
+
+        // Sub-pass D: Foreground razor-thin interlaced crimson static smears (keeps hex readable!)
+        drawStaticStreaks(6 + Math.floor(h01(tick, seed, 149) * 4) + (spasm === 2 ? 6 : spasm * 2), 40, 0.95, false)
+
+        // Extra violent horizontal black sync-tear slice on spasm === 2
+        if (spasm >= 2) {
+          var tearRow = Math.floor(h01(tick, seed, 239) * rows)
+          var tY = py(vyTop + tearRow * rowPitchU + 2)
+          ctx.fillStyle = "#000000"
+          ctx.fillRect(px(vxL - Math.min(bleedLMax, 26)), tY, (bandW + Math.min(bleedLMax, 26) + Math.min(bleedRMax, 26)) * u, Math.max(2.0, 3.2 * u))
+        }
+      }
+
+      // --- Draw all 3 monolith slabs ---
       drawMonolithBase(
         [[-162, -285], [162, -285], [162, -82], [68, -4], [-68, -4], [-162, -82]],
-        [-162, -285, 162, -4], treeB, 0, -6, curReachB, voteB, focusNode === 1
+        [-162, -285, 162, -4], voteB, focusNode === 1
       )
       drawMonolithBase(
         [[-440, -68], [-200, -68], [-92, 54], [-92, 268], [-440, 268]],
-        [-440, -68, -92, 268], treeC, -94, 58, curReachC, voteC, focusNode === 2
+        [-440, -68, -92, 268], voteC, focusNode === 2
       )
       drawMonolithBase(
         [[440, -68], [200, -68], [92, 54], [92, 268], [440, 268]],
-        [92, -68, 440, 268], treeM, 94, 58, curReachM, voteM, focusNode === 0
+        [92, -68, 440, 268], voteM, focusNode === 0
       )
 
-      // Slice Option 1 horizontal CRT sync tears across veins (staying clear of titles!)
-      drawSyncTear(-162, 162, -98, 12, 24, 18, 1, "0x", "0x4B2C: CORRUPT", "right")
-      drawSyncTear(-108, 108, -50, 10, 16, 16, 2, "ERR", "ADDR_FAULT 0x0013", "left")
+      // --- Edge sync-tear cutouts & sheared blue/crimson slivers (FLEET_SYS / ERR_LOG safe!) ---
+      drawEdgeShear(162, -212, 1, 7, 30, 11, spB)
+      drawEdgeShear(162, -138, 1, 6, 24, 12, spB)
+      drawEdgeShear(-162, -176, -1, 5, 22, 13, spB)
 
-      drawSyncTear(-345, -110, 18, 11, 18, 22, 3, "FF", "", "right")
-      drawSyncTear(-440, -92, 86, 12, 24, 14, 4, "MEM", "0x0013", "right")
+      drawEdgeShear(-440, 224, -1, 7, 30, 21, spC)
+      drawEdgeShear(-92, 198, 1, 6, 26, 22, spC)
+      drawEdgeShear(-440, 148, -1, 4, 18, 23, spC)
 
-      drawSyncTear(110, 345, 32, 11, 22, 18, 5, "0x", "SYS_ALARM", "right")
-      drawSyncTear(92, 440, 94, 12, 14, 24, 6, "DMA", errCount > 0 ? ("FAULT:" + errCount) : "0x0013", "left")
+      drawEdgeShear(440, 224, 1, 7, 30, 31, spM)
+      drawEdgeShear(92, 198, -1, 6, 26, 32, spM)
+      drawEdgeShear(440, 148, 1, 4, 18, 33, spM)
 
-      // 5. Crisp pure-black monolith labels placed cleanly away from veins & sync tears
-      function drawLabel(title, meta, vote, tx, ty) {
+      // --- Heavy multi-row Option 1 corruption & live hex-dump bands ---
+      // BALTHASAR·2: primary 5-row breach across lower tapered waist + tight lower fracture
+      drawCorruptionBand(-154, 154, -124, 5, 10.6, 34, 34, 1, spB, "balthasar")
+      drawCorruptionBand(-88, 88, -46, 2, 9.8, 18, 18, 2, spB, "none")
+
+      // CASPER·3: upper tear (clear of FLEET_SYS left & callouts right) + heavy mid breach
+      drawCorruptionBand(-392, -152, -12, 4, 9.8, 10, 8, 3, spC, "none")
+      drawCorruptionBand(-440, -92, 46, 5, 10.8, 44, 32, 4, spC, "none")
+
+      // MELCHIOR·1: upper tear (clear of ERR_LOG right & callouts left) + heavy mid breach
+      drawCorruptionBand(152, 392, -8, 4, 9.8, 8, 8, 5, spM, "none")
+      drawCorruptionBand(92, 440, 48, 5, 10.8, 32, 42, 6, spM, "none")
+
+      // 5. Crisp Floating Option 1 Void Callouts (guaranteed clear of MAGI, FLEET_SYS, ERR_LOG)
+      function drawCallout(txt, vx, vy, align, bright, spasm) {
+        var jx = spasm >= 1 ? (h01(tick, Math.round(vx), Math.round(vy)) - 0.5) * 3.5 : 0
+        var jy = spasm >= 2 ? (h01(tick, Math.round(vy), 251) - 0.5) * 2.5 : 0
+        ctx.font = "700 " + Math.max(8, Math.round(9.4 * u)) + "px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
+        ctx.textBaseline = "middle"
+        ctx.textAlign = align
+        ctx.fillStyle = (spasm >= 2 && h01(tick, Math.round(vx), 257) < 0.45) ? "#E04A2A" : (bright ? "#D94524" : "#B82814")
+        ctx.fillText(txt, px(vx + jx), py(vy + jy))
+      }
+
+      drawCallout("0x7F4A: 4E 45 52 " + hex2(0x56 + (tick % 13)), -186, -90, "right", true, spB)
+      drawCallout("0x4B2C: CORRUPT", 186, -90, "left", true, spB)
+      drawCallout("FF 0A 8C " + hex2(cpuInt + tick * 3), -122, 6, "left", false, spC)
+      drawCallout("ADDR_FAULT 0x0013", -84, 100, "left", true, spC)
+      drawCallout("MEMORY FAULT: 0x0013", 128, -4, "right", true, spM)
+      drawCallout(errCount > 0 ? ("SYS_ALARM · FAULT:" + errCount) : "SYS_ALARM", 112, 16, "right", false, spM)
+
+      // 6. Crisp Pure-Black Monolith Titles & Meta (+ rare 1-tick edge micro-glitch on spasm === 2)
+      function drawLabel(title, meta, vote, tx, ty, nodeId, spasm) {
         var isReject = vote === "REJECT"
         var cxT = px(tx), cyT = py(ty)
         ctx.textAlign = "center"
@@ -730,24 +842,28 @@ Item {
         ctx.font = "700 " + metaPx + "px 'Liberation Sans', sans-serif"
         ctx.fillStyle = isReject ? "rgba(217, 155, 78, 0.90)" : "rgba(2, 10, 16, 0.88)"
         ctx.fillText(meta, cxT, cyT + 27 * u)
+
+        // Rare ultra-thin 1-tick glitch line grazing the top or bottom edge of a title
+        if (spasm >= 2 && h01(tick, nodeId, 131) < 0.35) {
+          var gTop = h01(tick, nodeId, 133) < 0.5
+          var gY = cyT + (gTop ? -titlePx * 0.44 : titlePx * 0.44)
+          var gW = (85 + h01(tick, nodeId, 135) * 90) * u
+          var gOff = (h01(tick, nodeId, 137) - 0.5) * 40 * u
+          ctx.fillStyle = h01(tick, nodeId, 139) < 0.5 ? "#000000" : "#C42E14"
+          ctx.fillRect(cxT - gW * 0.5 + gOff, gY, gW, Math.max(1.5, 2.0 * u))
+        }
       }
 
-      drawLabel("BALTHASAR·2", metaB, voteB, 0, -198)
-      drawLabel("CASPER·3", metaC, voteC, -290, 174)
-      drawLabel("MELCHIOR·1", metaM, voteM, 290, 174)
+      drawLabel("BALTHASAR·2", metaB, voteB, 0, -198, 1, spB)
+      drawLabel("CASPER·3", metaC, voteC, -290, 174, 2, spC)
+      drawLabel("MELCHIOR·1", metaM, voteM, 290, 174, 0, spM)
 
-      // 6. Floating burnt-amber MAGI label in pure black central void
+      // 7. Floating Burnt-Amber MAGI Label in Pure Black Central Void
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillStyle = "#E07200"
       ctx.font = "900 " + Math.max(22, Math.round(38 * u)) + "px 'Noto Serif CJK JP', serif"
       ctx.fillText("MAGI", cx, py(52))
-
-      // Subtle CRT scanlines across whole stage
-      ctx.fillStyle = "rgba(0, 0, 0, 0.16)"
-      for (var sy = 0; sy < height; sy += 3) {
-        ctx.fillRect(0, sy, width, 1)
-      }
     }
   }
 
@@ -895,8 +1011,8 @@ Item {
           anchors.bottom: lowerDock.top
           anchors.bottomMargin: 10
 
-          // Option 1 + Option 2 hybrid central MAGI (vein corrosion + CRT sync-tear hex dumps)
-          IreulHybridMagiCanvas {
+          // Pure Option 1 central MAGI (CRT sync-tear displacement, live hex-dump injection, static smears)
+          IreulSyncTearCanvas {
             anchors.fill: parent
             tick: root.virusTick
             pulseLeg: root.pendingPulseLeg
@@ -914,6 +1030,21 @@ Item {
             metaB: "MEM " + root.memPct.toFixed(0) + "%  DSK " + root.diskPct + "%"
             metaC: root.casperMetaText
             metaM: "CPU " + Math.round(root.cpuPct) + "%  " + root.tempC + "°C"
+          }
+
+          // Static global CRT scanline overlay (repaints only on resize — zero ongoing CPU)
+          Canvas {
+            anchors.fill: parent
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+              var ctx = getContext("2d")
+              ctx.clearRect(0, 0, width, height)
+              ctx.fillStyle = "rgba(0, 0, 0, 0.18)"
+              for (var sy = 0; sy < height; sy += 3) {
+                ctx.fillRect(0, sy, width, 1)
+              }
+            }
           }
 
           // GPU-composited sequential 3-leg MAGI bus circuit

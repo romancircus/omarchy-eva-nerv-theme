@@ -1,13 +1,14 @@
-# Design & Engineering Notes: EVA-NERV v5.3 (`IREUL`)
+# Design & Engineering Notes: EVA-NERV v5.4 (`IREUL`)
 
-This document describes the **v5.3 Hybrid Central MAGI** architecture — combining organic Episode 13 bio-circuit vein corrosion with horizontal CRT sync-tear gashes and live hex-dump injection — all anchored on a grim, desaturated 1995 military CRT palette.
+This document describes the **v5.4 Pure CRT Sync-Tear & Hex-Dump Intrusion** architecture — removing organic veins entirely to focus purely on authentic 1995 mainframe hardware-sync loss, multi-row live memory dumps, and sporadic CRT glitch spasms anchored on a grim, desaturated military CRT palette.
 
-## 1. The Option 1 + Option 2 Hybrid Core
+## 1. The CRT Sync-Tear & Hex-Dump Core
 
-Rather than blocky rectangles or generic cyberpunk motherboards, v5.3 layers two authentic 1995 *Evangelion* Episode 13 (`使徒、侵入`) attack signatures directly onto the flat gunmetal steel-blue MAGI monoliths:
+Rather than decorative shapes, veins, or generic cyberpunk textures, v5.4 treats the three gunmetal steel-blue MAGI monoliths as a live 1995 CRT mainframe actively losing horizontal sync under intrusion (`使徒、侵入`):
 
-1. **Recursive Bio-Circuit Vein Corrosion:** Each monolith seeds a deterministic multi-depth capillary tree (`~180–230` jagged branching segments) directly out of its MAGI bus entry port. Rendered in two crisp passes — dried-blood crimson `#8F080C` corrosion sheath underneath pitch-black `#000000` tapering vein cores, with subtle pulsing `#C42E14` tips — reaching further outward as real load rises and surging briefly whenever the sequential 3-node bus packet arrives.
-2. **Horizontal CRT Sync-Tear Gashes & Live Hex Dumps:** Unclipped horizontal hardware-sync tears slice across each monolith and bleed past the rust-red borders into the black void. Each gash renders a pitch-black split, shifted gunmetal `#1E556E` scanline slivers, top/bottom `#8F080C`/`#C42E14` static streaks, and live-mutating blood-crimson monospace hex dumps built from real CPU, memory, temperature, and error telemetry (`ADDR_FAULT 0x0013`, `0x4B2C: CORRUPT`, `SYS_ALARM`).
+1. **Edge Sync-Tear Displacement:** Unclipped jagged `#000000` cutouts bite directly across monolith perimeter borders while displaced `#1E556E` slab shards and `#B02A14` border chips shear horizontally into the black void.
+2. **Multi-Row Live Hex-Dump Injection:** Thick 4–5 row staggered tear zones sit across each monolith (strictly clear of titles, `MAGI`, and side telemetry margins). Real CPU, RAM, temperature, and error telemetry feed rolling blood-crimson monospace dumps (`MEM_DUMP`, `ERR_SYNC 0x0013`, `ADDR_FAULT 0x4B2C`, `STATUS: CORRUPTED`) every `280ms`.
+3. **Interlaced Static Smears & Sporadic Spasms:** Razor-thin crimson/black horizontal static streaks (`#590508`, `#8F080C`, `#B81812`, `#C42E14`) are split into a background bed and thin foreground layer so hex text stays crisp inside the distortion. Sequential bus arrivals trigger multi-tick CRT spasms with wider horizontal displacement, extra black sync-tear slices, flaring `#E04A2A` callouts, and rare single-tick title-edge micro-glitches.
 
 ## 2. Industrial 1995 CRT Palette
 
@@ -19,7 +20,7 @@ Rather than blocky rectangles or generic cyberpunk motherboards, v5.3 layers two
 | Dark CRT Teal | `#1B7D5D` | Double horizontal rules under `提訴` and `決議` |
 | Gunmetal Steel-Blue | `#1E556E` | MAGI monolith slabs (`BALTHASAR·2`, `CASPER·3`, `MELCHIOR·1`) |
 | Rust-Crimson Border | `#B02A14` / `#C42E14` | Monolith perimeter, hex dumps, and critical warnings |
-| Dried-Blood Crimson | `#8F080C` | Bio-circuit vein sheaths and sync-tear streaks |
+| Dried-Blood Crimson | `#8F080C` / `#590508` | CRT static smears, bruised tear backing, and glitch streaks |
 | Muted Brass | `#C4921E` | Warning / deliberation states |
 | Muted Phosphor Green | `#2EB04E` | Healthy link / online indicators only |
 
@@ -32,7 +33,7 @@ Zero personal hostnames or network identifiers ship in this repository — copy 
 ## 4. Performance & Theme Gating
 
 - **Zero `ctx.shadowBlur`**, zero compositor blur, zero drop shadows, zero `sleep` polling.
-- **Measured on an integrated-GPU Linux laptop:** **88.5–91.8%** overall system CPU idle (`1.9–3.8%` user CPU total across cores).
+- **Measured on an integrated-GPU Linux laptop:** **92.1–92.4%** overall system CPU idle (`2.0–2.7%` user CPU total across cores; global scanlines cached in a separate resize-only `Canvas`).
 - **Theme-gated:** Switching away from `eva-nerv` hides both plugins and halts every timer immediately.
 
 Omarchy strips `.lua` and terminal configs from theme directories containing `.git`; `./install.sh` symlinks your working copy so `hyprland.lua` and `alacritty.toml` remain active.
