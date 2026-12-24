@@ -1,4 +1,4 @@
-# Design & Engineering Notes: EVA-NERV v5.4 (`IREUL`)
+# Design & Engineering Notes: EVA-NERV v5.4.1 (`IREUL`)
 
 This document describes the **v5.4 Pure CRT Sync-Tear & Hex-Dump Intrusion** architecture — removing organic veins entirely to focus purely on authentic 1995 mainframe hardware-sync loss, multi-row live memory dumps, and sporadic CRT glitch spasms anchored on a grim, desaturated military CRT palette.
 
@@ -32,8 +32,9 @@ Zero personal hostnames or network identifiers ship in this repository — copy 
 
 ## 4. Performance & Theme Gating
 
-- **Zero `ctx.shadowBlur`**, zero compositor blur, zero drop shadows, zero `sleep` polling.
-- **Measured on an integrated-GPU Linux laptop:** **92.1–92.4%** overall system CPU idle (`2.0–2.7%` user CPU total across cores; global scanlines cached in a separate resize-only `Canvas`).
+- **Zero `ctx.shadowBlur`**, **zero 60-FPS continuous animations**, zero compositor blur, zero drop shadows, zero `sleep` polling.
+- **Unified stepped CRT clock (`crtClockTimer`):** Drives the 3-node bus transfer, status dot blink, and corruption mutations from one battery-aware timer (`140ms` bus / `280ms` glitch on AC; `250ms` bus / `750ms` glitch on battery).
+- **Measured on an integrated-GPU Linux laptop (battery, `56%`, unplugged):** **92.2–96.9%** overall system CPU idle (**0.0–4.2%** user CPU across cores), **`quickshell` single-core CPU 5.0–21.0% (~15.4% avg)**, and **~4.6–5.1W** total laptop power draw (down from `7.23W` with continuous animations).
 - **Theme-gated:** Switching away from `eva-nerv` hides both plugins and halts every timer immediately.
 
 Omarchy strips `.lua` and terminal configs from theme directories containing `.git`; `./install.sh` symlinks your working copy so `hyprland.lua` and `alacritty.toml` remain active.

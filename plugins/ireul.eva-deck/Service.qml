@@ -69,6 +69,8 @@ Item {
 
   // Living cellular-automaton MAGI circuit state (zero shadowBlur)
   property int virusTick: 0
+  property int crtClockStep: 0
+  property int busSeqIdx: 0
   property int activeBusLeg: 0
   property int busCycleCount: 0
   property int pendingPulseLeg: -1
@@ -287,45 +289,44 @@ Item {
     }
   }
 
-  // Snappy 280ms (~3.6 FPS) CRT sync-tear & live hex-dump mutation tick (zero shadowBlur)
+  // Unified 1995 CRT stepped clock — ZERO 60-FPS animations!
+  // AC: 140ms (~7.1 Hz) bus steps, glitch every 2nd tick (280ms ~3.6 FPS)
+  // Battery: 250ms (4 Hz) bus steps, glitch every 3rd tick (750ms ~1.3 FPS)
   Timer {
-    interval: 280
+    id: crtClockTimer
+    interval: root.acOnline ? 140 : 250
     running: root.evaActive
     repeat: true
-    onTriggered: root.virusTick = (root.virusTick + 1) % 100000
-  }
+    onTriggered: {
+      root.crtClockStep = (root.crtClockStep + 1) % 100000
 
-  // Sequential 3-node MAGI bus transfer circuit (CASPER·3 -> MELCHIOR·1 -> BALTHASAR·2 -> CASPER·3)
-  SequentialAnimation {
-    id: magiBusLoop
-    running: root.evaActive
-    loops: Animation.Infinite
+      // 21-step sequential 3-leg bus circuit:
+      // 0..7: Leg 0 travel, 8: Leg 0 flash
+      // 9..13: Leg 1 travel, 14: Leg 1 flash
+      // 15..19: Leg 2 travel, 20: Leg 2 flash
+      var s = root.busSeqIdx
+      if (s < 8) {
+        root.activeBusLeg = 0; root.legFlashing = false; root.legProgress = s / 7.0
+      } else if (s === 8) {
+        root.activeBusLeg = 0; root.legFlashing = true; root.legProgress = 1.0; root.pendingPulseLeg = 0
+      } else if (s < 14) {
+        root.activeBusLeg = 1; root.legFlashing = false; root.legProgress = (s - 9) / 4.0
+      } else if (s === 14) {
+        root.activeBusLeg = 1; root.legFlashing = true; root.legProgress = 1.0; root.pendingPulseLeg = 1
+      } else if (s < 20) {
+        root.activeBusLeg = 2; root.legFlashing = false; root.legProgress = (s - 15) / 4.0
+      } else {
+        root.activeBusLeg = 2; root.legFlashing = true; root.legProgress = 1.0; root.pendingPulseLeg = 2
+        root.busCycleCount = (root.busCycleCount + 1) % 1000
+      }
+      root.busSeqIdx = (s + 1) % 21
 
-    // Leg 0: CASPER·3 -> MELCHIOR·1
-    PropertyAction { target: root; property: "activeBusLeg"; value: 0 }
-    PropertyAction { target: root; property: "legFlashing"; value: false }
-    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
-    PropertyAction { target: root; property: "legFlashing"; value: true }
-    ScriptAction { script: root.pendingPulseLeg = 0 }
-    PauseAnimation { duration: 120 }
-
-    // Leg 1: MELCHIOR·1 -> BALTHASAR·2
-    PropertyAction { target: root; property: "activeBusLeg"; value: 1 }
-    PropertyAction { target: root; property: "legFlashing"; value: false }
-    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
-    PropertyAction { target: root; property: "legFlashing"; value: true }
-    ScriptAction { script: root.pendingPulseLeg = 1 }
-    PauseAnimation { duration: 120 }
-
-    // Leg 2: BALTHASAR·2 -> CASPER·3
-    PropertyAction { target: root; property: "activeBusLeg"; value: 2 }
-    PropertyAction { target: root; property: "legFlashing"; value: false }
-    NumberAnimation { target: root; property: "legProgress"; from: 0.0; to: 1.0; duration: 720; easing.type: Easing.InOutSine }
-    PropertyAction { target: root; property: "legFlashing"; value: true }
-    ScriptAction { script: root.pendingPulseLeg = 2 }
-    PauseAnimation { duration: 120 }
-
-    ScriptAction { script: root.busCycleCount = (root.busCycleCount + 1) % 1000 }
+      // Glitch mutation cadence: 280ms on AC (every 2 ticks), 750ms on battery (every 3 ticks)
+      var glitchDiv = root.acOnline ? 2 : 3
+      if (root.crtClockStep % glitchDiv === 0) {
+        root.virusTick = (root.virusTick + 1) % 100000
+      }
+    }
   }
 
   // Matisse-EB horizontally condensed Japanese text (zero shadowBlur)
@@ -457,7 +458,6 @@ Item {
     onMetaBChanged: requestPaint()
     onMetaCChanged: requestPaint()
     onMetaMChanged: requestPaint()
-    onFocusNodeChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -1149,12 +1149,7 @@ Item {
                 width: 7
                 height: 7
                 color: root.statusDotColor
-                SequentialAnimation on opacity {
-                  loops: Animation.Infinite
-                  running: root.evaActive
-                  NumberAnimation { to: 0.25; duration: 1100 }
-                  NumberAnimation { to: 1.0; duration: 1100 }
-                }
+                opacity: (root.virusTick % 4 < 2) ? 1.0 : 0.28
               }
             }
 

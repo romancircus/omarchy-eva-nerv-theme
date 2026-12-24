@@ -1,8 +1,8 @@
-# EVA-NERV v5.4 (`IREUL`) for Omarchy
+# EVA-NERV v5.4.1 (`IREUL`) for Omarchy
 
 A grim, industrial *Neon Genesis Evangelion* Episode 13 (`使徒、侵入` / *"Lilliputian Hitcher"*) 1995 CRT theme and live Quickshell MAGI telemetry HUD for [Omarchy](https://omarchy.org).
 
-![EVA-NERV v5.4 IREUL Preview](preview.png)
+![EVA-NERV v5.4.1 IREUL Preview](preview.png)
 
 Built with a restrained, desaturated military CRT palette — pure `#000000` void, burnt NERV amber (`#E07200`), gunmetal steel-blue monoliths (`#1E556E`), dried-blood crimson (`#8F080C`), dark industrial teal rules (`#1B7D5D`), unified amber LED meters, `0px` sharp geometry, zero compositor blur, and zero drop shadows.
 
@@ -24,7 +24,8 @@ Built with a restrained, desaturated military CRT palette — pure `#000000` voi
 Both plugins automatically hide and pause all timers when you switch to any theme other than `eva-nerv`.
 
 1. **`ireul.eva-deck`** — Full-screen grim industrial Episode 13 MAGI backdrop:
-   - **Pure CRT Sync-Tear & Hex-Dump Engine (`IreulSyncTearCanvas`, `280ms` tick, zero `shadowBlur`):**
+   - **Pure CRT Sync-Tear & Hex-Dump Engine (`IreulSyncTearCanvas`, zero `shadowBlur`, zero 60-FPS animations):**
+     - **Unified Stepped CRT Clock (`crtClockTimer`):** Replaces continuous 60-FPS animations with an authentic 1995 CRT stepped clock — **`140ms` bus steps / `280ms` glitch (~3.6 FPS) on AC**, automatically relaxing to **`250ms` bus steps / `750ms` glitch (~1.3 FPS) on battery** (cutting total unplugged draw to ~**4.6–5.1W** with **92.2–96.9% CPU idle**).
      - **Horizontal Sync-Tear Displacement:** Jagged pitch-black `#000000` notched cutouts slice across each monolith edge and perimeter border alongside displaced `#1E556E` steel-blue slab shards and `#B02A14` rust-crimson border chips.
      - **Multi-Row Live Hex-Dump Injection:** Thick 4–5 row jagged corruption zones embed live-mutating blood-crimson monospace hex dumps driven by CPU, RAM, temperature, and error counts (`MEM_DUMP`, `ERR_SYNC 0x0013`, `ADDR_FAULT 0x4B2C`, `STATUS: CORRUPTED`), interlaced beneath and above dense flickering horizontal crimson/black static smears.
      - **Sporadic Glitch Spasms & Bus Interference:** Receiving a sequential bus packet triggers a multi-tick CRT spasm with wider horizontal displacement, extra black sync-tear slices, flaring `#E04A2A` callouts (`0x7F4A`, `0x4B2C: CORRUPT`, `MEMORY FAULT: 0x0013`, `SYS_ALARM`), flickering crimson bus ticks, and rare 1-tick title-edge micro-glitches.
