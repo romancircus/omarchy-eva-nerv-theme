@@ -28,7 +28,15 @@ Item {
   readonly property color colInk: "#D99B4E"
 
   readonly property string fontSans: "Liberation Sans"
+  readonly property string fontMono: "JetBrainsMono Nerd Font"
   readonly property string fontMatisse: "Noto Serif CJK JP"
+
+  // Strict 5-tier typographic scale (zero ad-hoc sizes)
+  readonly property int typeHeroKanji: 46
+  readonly property int typeDisplay: 20
+  readonly property int typeTelemetry: 12
+  readonly property int typeHeader: 11
+  readonly property int typeRow: 10
 
   property string themeSlug: ""
   property bool evaActive: themeSlug === "eva-nerv"
@@ -839,7 +847,7 @@ Item {
         ctx.fillText(title, cxT, cyT)
 
         var metaPx = Math.max(10, Math.round(12 * u))
-        ctx.font = "700 " + metaPx + "px 'Liberation Sans', sans-serif"
+        ctx.font = "700 " + metaPx + "px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
         ctx.fillStyle = isReject ? "rgba(217, 155, 78, 0.90)" : "rgba(2, 10, 16, 0.88)"
         ctx.fillText(meta, cxT, cyT + 27 * u)
 
@@ -893,7 +901,7 @@ Item {
 
       // Y-axis reticle (100 / 50 / 0)
       var yLabels = ["100", "50", "0"]
-      ctx.font = "700 8px 'Liberation Sans', sans-serif"
+      ctx.font = "700 9px 'JetBrainsMono Nerd Font', 'Liberation Sans', monospace"
       ctx.textAlign = "right"
       ctx.textBaseline = "middle"
       for (var li = 0; li < 3; li++) {
@@ -1027,9 +1035,9 @@ Item {
             voteB: root.balthasarVote
             voteC: root.casperVote
             voteM: root.melchiorVote
-            metaB: "MEM " + root.memPct.toFixed(0) + "%  DSK " + root.diskPct + "%"
+            metaB: "MEM " + root.memPct.toFixed(0) + "% · DSK " + root.diskPct + "%"
             metaC: root.casperMetaText
-            metaM: "CPU " + Math.round(root.cpuPct) + "%  " + root.tempC + "°C"
+            metaM: "CPU " + Math.round(root.cpuPct) + "% · " + root.tempC + "°C"
           }
 
           // Static global CRT scanline overlay (repaints only on resize — zero ongoing CPU)
@@ -1109,21 +1117,21 @@ Item {
             }
           }
 
-          // Top-Left Episode 13 提訴 Block (IREUL + diegetic NERV subsystem telemetry)
+          // Top-Left Episode 13 提訴 Block (mirror-symmetric 260px column)
           Column {
             anchors.top: parent.top
             anchors.left: parent.left
-            width: 280
+            width: 260
             spacing: 5
 
             DoubleTealBar { width: parent.width }
 
             MatisseCanvas {
               width: parent.width
-              height: 52
+              height: 50
               label: "提訴"
               textColor: root.colAmber
-              fontPx: 48
+              fontPx: root.typeHeroKanji
               xScaleVal: 0.78
               alignMode: "center"
             }
@@ -1140,7 +1148,7 @@ Item {
                 text: "IREUL"
                 color: root.colAmber
                 font.family: root.fontSans
-                font.pixelSize: 22
+                font.pixelSize: root.typeDisplay
                 font.weight: Font.Black
                 font.letterSpacing: 2.0
               }
@@ -1157,40 +1165,40 @@ Item {
               textFormat: Text.PlainText
               text: root.linkLineText
               color: root.netLineColor
-              font.family: root.fontSans
-              font.pixelSize: 13
+              font.family: root.fontMono
+              font.pixelSize: root.typeTelemetry
               font.weight: Font.Bold
-              font.letterSpacing: 1.2
+              font.letterSpacing: 0.6
             }
 
             Text {
               textFormat: Text.PlainText
               text: root.tailscaleLineText
               color: root.meshLineColor
-              font.family: root.fontSans
-              font.pixelSize: 13
+              font.family: root.fontMono
+              font.pixelSize: root.typeTelemetry
               font.weight: Font.Bold
-              font.letterSpacing: 1.2
+              font.letterSpacing: 0.6
             }
 
             Text {
               textFormat: Text.PlainText
               text: root.exModeLineText
               color: root.colAmberBright
-              font.family: root.fontSans
-              font.pixelSize: 13
+              font.family: root.fontMono
+              font.pixelSize: root.typeTelemetry
               font.weight: Font.Bold
-              font.letterSpacing: 1.2
+              font.letterSpacing: 0.6
             }
 
             Text {
               textFormat: Text.PlainText
               text: root.priorityLineText
               color: root.priorityColor
-              font.family: root.fontSans
-              font.pixelSize: 12
+              font.family: root.fontMono
+              font.pixelSize: root.typeTelemetry
               font.weight: Font.Bold
-              font.letterSpacing: 1.2
+              font.letterSpacing: 0.6
             }
 
             // Static Episode 13 Ireul micro-hex A.T. Field motif (zero ongoing CPU)
@@ -1221,10 +1229,10 @@ Item {
               }
             }
 
-            // Optional config-driven FLEET_SYS panel (hidden when eva-nerv-fleet.json absent)
+            // Optional config-driven FLEET_SYS panel (mirror-symmetric 172px width)
             Column {
               visible: root.fleetNodes.length > 0
-              width: 164
+              width: 172
               spacing: 4
 
               Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
@@ -1232,7 +1240,7 @@ Item {
 
               Item {
                 width: parent.width
-                height: 15
+                height: 16
                 Text {
                   anchors.left: parent.left
                   anchors.verticalCenter: parent.verticalCenter
@@ -1240,7 +1248,7 @@ Item {
                   text: "FLEET_SYS"
                   color: root.colAmber
                   font.family: root.fontSans
-                  font.pixelSize: 11
+                  font.pixelSize: root.typeHeader
                   font.weight: Font.Black
                   font.letterSpacing: 1.4
                 }
@@ -1250,10 +1258,10 @@ Item {
                   textFormat: Text.PlainText
                   text: root.fleetOnlineCount + "/" + root.fleetNodes.length + " ON"
                   color: root.fleetOnlineCount === root.fleetNodes.length ? root.colGreen : root.colGoldStamp
-                  font.family: root.fontSans
-                  font.pixelSize: 10
-                  font.weight: Font.Black
-                  font.letterSpacing: 0.8
+                  font.family: root.fontMono
+                  font.pixelSize: root.typeRow
+                  font.weight: Font.Bold
+                  font.letterSpacing: 0.6
                 }
               }
 
@@ -1262,7 +1270,7 @@ Item {
                 Item {
                   required property var modelData
                   width: parent.width
-                  height: 16
+                  height: 17
 
                   Rectangle {
                     anchors.left: parent.left
@@ -1278,10 +1286,10 @@ Item {
                     textFormat: Text.PlainText
                     text: modelData.label
                     color: modelData.online ? root.colAmberBright : root.colMagiBorder
-                    font.family: root.fontSans
-                    font.pixelSize: 10
+                    font.family: root.fontMono
+                    font.pixelSize: root.typeRow
                     font.weight: Font.Bold
-                    font.letterSpacing: 0.8
+                    font.letterSpacing: 0.4
                   }
                   Text {
                     anchors.right: parent.right
@@ -1289,31 +1297,31 @@ Item {
                     textFormat: Text.PlainText
                     text: modelData.online ? "ON" : "OFF"
                     color: modelData.online ? root.colGreen : root.colMagiBorder
-                    font.family: root.fontSans
-                    font.pixelSize: 10
-                    font.weight: Font.Black
-                    font.letterSpacing: 0.8
+                    font.family: root.fontMono
+                    font.pixelSize: root.typeRow
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.4
                   }
                 }
               }
             }
           }
 
-          // Top-Right Episode 13 決議 Block (stamp + single plain-English status reason)
+          // Top-Right Episode 13 決議 Block (mirror-symmetric 260px column)
           Column {
             anchors.top: parent.top
             anchors.right: parent.right
-            width: 248
-            spacing: 6
+            width: 260
+            spacing: 5
 
             DoubleTealBar { width: parent.width }
 
             MatisseCanvas {
               width: parent.width
-              height: 52
+              height: 50
               label: "決議"
               textColor: root.colAmber
-              fontPx: 48
+              fontPx: root.typeHeroKanji
               xScaleVal: 0.78
               alignMode: "center"
             }
@@ -1325,8 +1333,8 @@ Item {
             // Iconic double-framed 審議中 / 可決 / 侵入 stamp box
             Rectangle {
               anchors.horizontalCenter: parent.horizontalCenter
-              width: 196
-              height: 56
+              width: 200
+              height: 54
               color: "#000000"
               border.color: root.verdictColor
               border.width: 2
@@ -1343,7 +1351,7 @@ Item {
                   anchors.margins: 2
                   label: root.verdictJp
                   textColor: root.verdictColor
-                  fontPx: 34
+                  fontPx: 32
                   xScaleVal: 0.76
                   alignMode: "center"
                 }
@@ -1357,59 +1365,59 @@ Item {
               textFormat: Text.PlainText
               text: root.patternLineText
               color: root.verdictReasonColor
-              font.family: root.fontSans
-              font.pixelSize: 12
-              font.weight: Font.Black
-              font.letterSpacing: 1.2
+              font.family: root.fontMono
+              font.pixelSize: root.typeTelemetry
+              font.weight: Font.Bold
+              font.letterSpacing: 0.8
             }
 
             Item { width: 1; height: 4 }
 
-            // 3 live recessed military MAGI vote switches (zero baby-blue candy buttons!)
+            // 3 live recessed military MAGI vote switches (62*3 + 7*2 = 200px — matches stamp box!)
             Row {
               anchors.horizontalCenter: parent.horizontalCenter
-              spacing: 6
+              spacing: 7
 
               Rectangle {
-                width: 60; height: 22
+                width: 62; height: 24
                 color: root.melchiorVote === "REJECT" ? root.colIreulRed : (root.melchiorVote === "WARN" ? root.colGoldStamp : "#0A0500")
                 border.color: root.activeBusLeg === 0 ? "#D99B4E" : (root.melchiorVote === "REJECT" ? "#C42E14" : root.colAmberText)
                 border.width: root.activeBusLeg === 0 ? 2 : 1
                 Text {
                   anchors.centerIn: parent; textFormat: Text.PlainText; text: "M·01"
                   color: root.melchiorVote === "AGREE" ? root.colAmber : "#000000"
-                  font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                  font.family: root.fontMono; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 0.6
                 }
               }
 
               Rectangle {
-                width: 60; height: 22
+                width: 62; height: 24
                 color: root.balthasarVote === "REJECT" ? root.colIreulRed : (root.balthasarVote === "WARN" ? root.colGoldStamp : "#0A0500")
                 border.color: root.activeBusLeg === 1 ? "#D99B4E" : (root.balthasarVote === "REJECT" ? "#C42E14" : root.colAmberText)
                 border.width: root.activeBusLeg === 1 ? 2 : 1
                 Text {
                   anchors.centerIn: parent; textFormat: Text.PlainText; text: "B·02"
                   color: root.balthasarVote === "AGREE" ? root.colAmber : "#000000"
-                  font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                  font.family: root.fontMono; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 0.6
                 }
               }
 
               Rectangle {
-                width: 60; height: 22
+                width: 62; height: 24
                 color: root.casperVote === "REJECT" ? root.colIreulRed : (root.casperVote === "WARN" ? root.colGoldStamp : "#0A0500")
                 border.color: root.activeBusLeg === 2 ? "#D99B4E" : (root.casperVote === "REJECT" ? "#C42E14" : root.colAmberText)
                 border.width: root.activeBusLeg === 2 ? 2 : 1
                 Text {
                   anchors.centerIn: parent; textFormat: Text.PlainText; text: "C·03"
                   color: root.casperVote === "AGREE" ? root.colAmber : "#000000"
-                  font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; font.letterSpacing: 0.8
+                  font.family: root.fontMono; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 0.6
                 }
               }
             }
 
             Item { width: 1; height: 8 }
 
-            // Compact live ERR_LOG feed tucked cleanly in right black margin (zero MELCHIOR overlap)
+            // Compact live ERR_LOG feed (mirror-symmetric 172px width)
             Item {
               width: parent.width
               height: errCol.implicitHeight
@@ -1417,7 +1425,7 @@ Item {
               Column {
                 id: errCol
                 anchors.right: parent.right
-                width: 170
+                width: 172
                 spacing: 4
 
                 Rectangle { width: parent.width; height: 1; color: root.colAmberDim }
@@ -1425,7 +1433,7 @@ Item {
 
                 Item {
                   width: parent.width
-                  height: 15
+                  height: 16
                   Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
@@ -1433,9 +1441,9 @@ Item {
                     text: "ERR_LOG"
                     color: root.colAmber
                     font.family: root.fontSans
-                    font.pixelSize: 11
+                    font.pixelSize: root.typeHeader
                     font.weight: Font.Black
-                    font.letterSpacing: 1.2
+                    font.letterSpacing: 1.4
                   }
                   Text {
                     anchors.right: parent.right
@@ -1443,36 +1451,50 @@ Item {
                     textFormat: Text.PlainText
                     text: root.errLogs.length === 0 ? "0 ERR" : (root.errLogs.length + " FAULT")
                     color: root.errLogs.length === 0 ? root.colGreen : root.colMagiBorder
-                    font.family: root.fontSans
-                    font.pixelSize: 10
-                    font.weight: Font.Black
+                    font.family: root.fontMono
+                    font.pixelSize: root.typeRow
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.6
                   }
                 }
 
-                Text {
+                Item {
                   visible: root.errLogs.length === 0
                   width: parent.width
-                  textFormat: Text.PlainText
-                  text: "0 FAULTS · CLEAN"
-                  color: root.colTealRule
-                  font.family: root.fontSans
-                  font.pixelSize: 10
-                  font.weight: Font.Bold
-                  font.letterSpacing: 0.7
+                  height: 17
+                  Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    textFormat: Text.PlainText
+                    text: "0 FAULTS · CLEAN"
+                    color: root.colTealRule
+                    font.family: root.fontMono
+                    font.pixelSize: root.typeRow
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.4
+                  }
                 }
 
                 Repeater {
                   model: root.errLogs
-                  Text {
+                  Item {
                     required property string modelData
                     width: parent.width
-                    textFormat: Text.PlainText
-                    text: modelData
-                    elide: Text.ElideRight
-                    color: modelData.indexOf("FAIL ") === 0 ? "#FF5C54" : root.colAmberBright
-                    font.family: root.fontSans
-                    font.pixelSize: 9
-                    font.weight: Font.Bold
+                    height: 17
+                    Text {
+                      anchors.left: parent.left
+                      anchors.right: parent.right
+                      anchors.verticalCenter: parent.verticalCenter
+                      textFormat: Text.PlainText
+                      text: modelData
+                      elide: Text.ElideRight
+                      color: modelData.indexOf("FAIL ") === 0 ? "#FF5C54" : root.colAmberBright
+                      font.family: root.fontMono
+                      font.pixelSize: root.typeRow
+                      font.weight: Font.Bold
+                      font.letterSpacing: 0.4
+                    }
                   }
                 }
               }
@@ -1494,7 +1516,7 @@ Item {
           Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: root.colAmber }
           Rectangle { anchors.top: parent.top; anchors.topMargin: 3; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: root.colAmberDim }
 
-          // Left 62%: 4-column segmented LED telemetry meters
+          // Left 62%: 4-column segmented LED telemetry meters (baseline-locked headers!)
           Row {
             id: ledGrid
             anchors.top: parent.top
@@ -1510,16 +1532,23 @@ Item {
             Item {
               width: parent.cellW; height: parent.height
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "CPU · M01"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
-              }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
-                textFormat: Text.PlainText; text: Math.round(root.cpuPct) + "%"
-                color: root.cpuPct >= 88 ? root.colMagiBorder : (root.cpuPct >= 65 ? root.colAmber : root.colInk)
-                font.family: root.fontSans; font.pixelSize: 22; font.weight: Font.Black
+              Item {
+                anchors.top: parent.top; anchors.topMargin: 6
+                anchors.left: parent.left; anchors.leftMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: 12
+                height: 26
+                Text {
+                  id: cpuVal
+                  anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText; text: Math.round(root.cpuPct) + "%"
+                  color: root.cpuPct >= 88 ? root.colMagiBorder : (root.cpuPct >= 65 ? root.colAmber : root.colInk)
+                  font.family: root.fontMono; font.pixelSize: root.typeDisplay; font.weight: Font.Bold
+                }
+                Text {
+                  anchors.left: parent.left; anchors.baseline: cpuVal.baseline
+                  textFormat: Text.PlainText; text: "CPU · M01"
+                  color: root.colAmberText; font.family: root.fontSans; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 1.2
+                }
               }
               SegmentedLedBar {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 14
@@ -1535,16 +1564,23 @@ Item {
             Item {
               width: parent.cellW; height: parent.height
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "MEM · B02"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
-              }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
-                textFormat: Text.PlainText; text: root.memPct.toFixed(0) + "%"
-                color: root.memPct >= 90 ? root.colMagiBorder : (root.memPct >= 78 ? root.colAmber : root.colInk)
-                font.family: root.fontSans; font.pixelSize: 22; font.weight: Font.Black
+              Item {
+                anchors.top: parent.top; anchors.topMargin: 6
+                anchors.left: parent.left; anchors.leftMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: 12
+                height: 26
+                Text {
+                  id: memVal
+                  anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText; text: root.memPct.toFixed(0) + "%"
+                  color: root.memPct >= 90 ? root.colMagiBorder : (root.memPct >= 78 ? root.colAmber : root.colInk)
+                  font.family: root.fontMono; font.pixelSize: root.typeDisplay; font.weight: Font.Bold
+                }
+                Text {
+                  anchors.left: parent.left; anchors.baseline: memVal.baseline
+                  textFormat: Text.PlainText; text: "MEM · B02"
+                  color: root.colAmberText; font.family: root.fontSans; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 1.2
+                }
               }
               SegmentedLedBar {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 14
@@ -1560,16 +1596,23 @@ Item {
             Item {
               width: parent.cellW; height: parent.height
               Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 1; color: root.colAmberDim }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "TEMP · M01"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
-              }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
-                textFormat: Text.PlainText; text: root.tempC + "°C"
-                color: root.tempC >= 88 ? root.colMagiBorder : (root.tempC >= 75 ? root.colAmber : root.colInk)
-                font.family: root.fontSans; font.pixelSize: 22; font.weight: Font.Black
+              Item {
+                anchors.top: parent.top; anchors.topMargin: 6
+                anchors.left: parent.left; anchors.leftMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: 12
+                height: 26
+                Text {
+                  id: tempVal
+                  anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText; text: root.tempC + "°C"
+                  color: root.tempC >= 88 ? root.colMagiBorder : (root.tempC >= 75 ? root.colAmber : root.colInk)
+                  font.family: root.fontMono; font.pixelSize: root.typeDisplay; font.weight: Font.Bold
+                }
+                Text {
+                  anchors.left: parent.left; anchors.baseline: tempVal.baseline
+                  textFormat: Text.PlainText; text: "TEMP · M01"
+                  color: root.colAmberText; font.family: root.fontSans; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 1.2
+                }
               }
               SegmentedLedBar {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 14
@@ -1584,16 +1627,23 @@ Item {
             // DISK
             Item {
               width: ledGrid.width - parent.cellW * 3; height: parent.height
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 8; anchors.left: parent.left; anchors.leftMargin: 12
-                textFormat: Text.PlainText; text: "DISK · B02"
-                color: root.colAmberText; font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.2
-              }
-              Text {
-                anchors.top: parent.top; anchors.topMargin: 4; anchors.right: parent.right; anchors.rightMargin: 12
-                textFormat: Text.PlainText; text: root.diskPct + "%"
-                color: root.diskPct >= 92 ? root.colMagiBorder : (root.diskPct >= 82 ? root.colAmber : root.colInk)
-                font.family: root.fontSans; font.pixelSize: 22; font.weight: Font.Black
+              Item {
+                anchors.top: parent.top; anchors.topMargin: 6
+                anchors.left: parent.left; anchors.leftMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: 12
+                height: 26
+                Text {
+                  id: diskVal
+                  anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                  textFormat: Text.PlainText; text: root.diskPct + "%"
+                  color: root.diskPct >= 92 ? root.colMagiBorder : (root.diskPct >= 82 ? root.colAmber : root.colInk)
+                  font.family: root.fontMono; font.pixelSize: root.typeDisplay; font.weight: Font.Bold
+                }
+                Text {
+                  anchors.left: parent.left; anchors.baseline: diskVal.baseline
+                  textFormat: Text.PlainText; text: "DISK · B02"
+                  color: root.colAmberText; font.family: root.fontSans; font.pixelSize: root.typeHeader; font.weight: Font.Black; font.letterSpacing: 1.2
+                }
               }
               SegmentedLedBar {
                 anchors.bottom: parent.bottom; anchors.bottomMargin: 14
@@ -1624,16 +1674,17 @@ Item {
             anchors.leftMargin: 12
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: 8
+            anchors.topMargin: 10
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 6
 
             Item {
               id: histHdr
               anchors.top: parent.top
+              anchors.topMargin: 6
               anchors.left: parent.left
               anchors.right: parent.right
-              height: 18
+              height: 26
 
               Row {
                 anchors.left: parent.left
@@ -1642,7 +1693,7 @@ Item {
 
                 MatisseCanvas {
                   anchors.verticalCenter: parent.verticalCenter
-                  width: 44; height: 16
+                  width: 46; height: 18
                   label: "波形記録"
                   textColor: root.colAmber
                   fontPx: 14
@@ -1656,7 +1707,7 @@ Item {
                   text: "· 2M"
                   color: root.colAmberText
                   font.family: root.fontSans
-                  font.pixelSize: 11
+                  font.pixelSize: root.typeHeader
                   font.weight: Font.Black
                   font.letterSpacing: 1.2
                 }
@@ -1671,24 +1722,24 @@ Item {
                   textFormat: Text.PlainText
                   text: "CPU " + Math.round(root.cpuPct) + "%"
                   color: root.cpuPct >= 80 ? root.colMagiBorder : root.colAmber
-                  font.family: root.fontSans
-                  font.pixelSize: 11
-                  font.weight: Font.Black
+                  font.family: root.fontMono
+                  font.pixelSize: root.typeHeader
+                  font.weight: Font.Bold
                 }
                 Text {
                   textFormat: Text.PlainText
                   text: "MEM " + root.memPct.toFixed(0) + "%"
                   color: "#2E7D9E"
-                  font.family: root.fontSans
-                  font.pixelSize: 11
-                  font.weight: Font.Black
+                  font.family: root.fontMono
+                  font.pixelSize: root.typeHeader
+                  font.weight: Font.Bold
                 }
               }
             }
 
             Rectangle {
               anchors.top: histHdr.bottom
-              anchors.topMargin: 4
+              anchors.topMargin: 2
               anchors.bottom: parent.bottom
               anchors.left: parent.left
               anchors.right: parent.right
