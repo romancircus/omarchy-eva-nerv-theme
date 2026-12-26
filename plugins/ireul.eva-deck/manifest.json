@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ireul.eva-deck",
   "name": "EVA-NERV IREUL Backdrop",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "author": "romancircus",
   "description": "Theme-gated 1995 Episode 13 MAGI backdrop featuring pure horizontal CRT sync-tear displacement, multi-row live hex-dump memory injection, sporadic glitch spasms, and layered crimson static smears inside the grim industrial military CRT palette, with sequential 3-node bus circuit, optional Tailscale fleet monitor, live error log, and rolling 2-minute CPU/memory history.",
   "kinds": [

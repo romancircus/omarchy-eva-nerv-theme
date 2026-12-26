@@ -28,9 +28,22 @@ BarWidget {
   readonly property color colGreen: "#2EB04E"
   readonly property color colInk: "#D99B4E"
 
-  readonly property string fontSans: "Liberation Sans"
-  readonly property string fontMono: "JetBrainsMono Nerd Font"
+  // 2-Voice Typography: Ceremonial Display (Canvas Monuments Only) + Unified Technical HUD
   readonly property string fontMatisse: "Noto Serif CJK JP"
+  readonly property string fontMonolith: "Liberation Sans"
+  readonly property string fontHud: "JetBrainsMono Nerd Font"
+
+  // Strict 5-Tier "Size = Meaning" Scale (Zero Ad-Hoc Sizes: 10px, 12px, 14px eliminated)
+  readonly property int typeMonument: 46   // T0: Architectural landmarks (提訴, 決議, MAGI, Monoliths)
+  readonly property int typeVerdict: 32    // T1: Consensus stamp (可決 / 審議中 / 侵入)
+  readonly property int typePrimary: 20    // T2: Headline KPIs & system callsign (IREUL, 17%, 51%, 37°C, 65%)
+  readonly property int typeHud: 11        // T3: ALL operational UI (headers 800/0.8, telemetry rows 700/0.3)
+  readonly property int typeArtifact: 9    // T4: Non-HUD machine artifacts (hex dumps, void callouts, graph axis)
+
+  // Strict 3-Tier Tracking Contract
+  readonly property real trackHeader: 0.8
+  readonly property real trackBody: 0.3
+  readonly property real trackTight: 0.0
 
   property string themeSlug: ""
   property bool evaActive: themeSlug === "eva-nerv"
@@ -102,18 +115,19 @@ BarWidget {
   readonly property string barComputeText: "CPU " + Math.round(cpuPct) + "% RAM " + memPct.toFixed(0) + "%"
   readonly property color barComputeColor: (cpuPct >= 88 || memPct >= 90) ? colMagiBorder : ((cpuPct >= 65 || memPct >= 78) ? colGoldStamp : colInk)
 
-  readonly property string barPowerText: {
-    if (!hasBat) return "外部電源 " + tempC + "°C"
-    if (acOnline) return batStatus === "Charging" ? ("外部電源 充電 " + battPct + "%") : ("外部電源 AC " + battPct + "%")
+  readonly property string barPowerKanji: (!hasBat || acOnline) ? "外部電源" : (battRemainSec >= 0 ? "活動限界" : "内部電源")
+  readonly property string barPowerValue: {
+    if (!hasBat) return tempC + "°C"
+    if (acOnline) return batStatus === "Charging" ? ("CHG " + battPct + "%") : ("AC " + battPct + "%")
     if (battRemainSec >= 0) {
       var h = Math.floor(battRemainSec / 3600)
       var m = Math.floor((battRemainSec % 3600) / 60)
       var hm = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0")
       return drawWatts > 0.1
-        ? ("活動限界 " + hm + " · " + drawWatts.toFixed(1) + "W " + battPct + "%")
-        : ("活動限界 " + hm + " · " + battPct + "%")
+        ? (hm + " · " + drawWatts.toFixed(1) + "W " + battPct + "%")
+        : (hm + " · " + battPct + "%")
     }
-    return drawWatts > 0.1 ? ("内部電源 " + drawWatts.toFixed(1) + "W " + battPct + "%") : ("内部電源 " + battPct + "%")
+    return drawWatts > 0.1 ? (drawWatts.toFixed(1) + "W " + battPct + "%") : (battPct + "%")
   }
   readonly property color heroColor: (!acOnline && hasBat) ? colMagiBorder : colAmber
 
@@ -316,7 +330,7 @@ BarWidget {
         ctx.fillStyle = litColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
-        ctx.font = "900 " + Math.max(18, Math.round(height * 0.62)) + "px 'Liberation Sans', sans-serif"
+        ctx.font = "900 " + Math.max(18, Math.round(height * 0.62)) + "px '" + root.fontHud + "', monospace"
         ctx.fillText(digits, width / 2, height / 2 + 1)
         return
       }
@@ -452,18 +466,26 @@ BarWidget {
         ctx.closePath()
         ctx.strokeStyle = "#FF3B1F"; ctx.lineWidth = 1.4; ctx.stroke()
 
+        ctx.save()
+        ctx.translate(px(tx), py(ty))
+        ctx.scale(0.68, 1.0)
         ctx.fillStyle = "#000000"; ctx.textAlign = "center"; ctx.textBaseline = "middle"
-        ctx.font = "900 " + Math.max(7, Math.round(9 * u)) + "px 'Liberation Sans', sans-serif"
-        ctx.fillText(title, px(tx), py(ty))
+        ctx.font = "900 " + Math.max(9, Math.round(11 * u)) + "px '" + root.fontMonolith + "', sans-serif"
+        ctx.fillText(title, 0, 0)
+        ctx.restore()
       }
 
       block([[-48,-80],[48,-80],[48,-24],[20,-2],[-20,-2],[-48,-24]], [-48,-80,48,-2], 2, "BALTHASAR·2", voteB, loadB, 0, -42)
       block([[-134,-20],[-60,-20],[-26,18],[-26,80],[-134,80]], [-134,-20,-26,80], 3, "CASPER·3", voteC, loadC, -80, 38)
       block([[134,-20],[60,-20],[26,18],[26,80],[134,80]], [26,-20,134,80], 1, "MELCHIOR·1", voteM, loadM, 80, 38)
 
+      ctx.save()
+      ctx.translate(cx, py(16))
+      ctx.scale(0.74, 1.0)
       ctx.fillStyle = "#FF8C00"; ctx.textAlign = "center"; ctx.textBaseline = "middle"
-      ctx.font = "900 " + Math.max(10, Math.round(13 * u)) + "px 'Noto Serif CJK JP', serif"
-      ctx.fillText("MAGI", cx, py(16))
+      ctx.font = "900 " + Math.max(10, Math.round(13 * u)) + "px '" + root.fontMatisse + "', serif"
+      ctx.fillText("MAGI", 0, 0)
+      ctx.restore()
     }
   }
 
@@ -484,7 +506,7 @@ BarWidget {
 
       var plotX = 24, plotR = width - 5, plotW = plotR - plotX
       var plotT = 6, plotB = height - 6, plotH = plotB - plotT
-      ctx.font = "700 7px 'Liberation Sans', sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle"
+      ctx.font = "700 " + root.typeArtifact + "px '" + root.fontHud + "', monospace"; ctx.textAlign = "right"; ctx.textBaseline = "middle"
       var lbls = ["100", "50", "0"]
       for (var i = 0; i < 3; i++) {
         var gy = plotT + (plotH * i) / 2
@@ -563,35 +585,54 @@ BarWidget {
       }
 
       Text {
+        Layout.alignment: Qt.AlignVCenter
         textFormat: Text.PlainText
         text: "IREUL"
         color: root.colAmber
-        font.family: root.fontSans
-        font.pixelSize: 11
-        font.weight: Font.Black
-        font.letterSpacing: 1.0
+        font.family: root.fontHud
+        font.pixelSize: root.typeHud
+        font.weight: Font.ExtraBold
+        font.letterSpacing: root.trackHeader
       }
 
-      Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 11; color: root.colAmberDim }
+      Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 11; Layout.alignment: Qt.AlignVCenter; color: root.colAmberDim }
 
       Text {
+        Layout.alignment: Qt.AlignVCenter
         textFormat: Text.PlainText
         text: root.barComputeText
         color: root.barComputeColor
-        font.family: root.fontMono
-        font.pixelSize: 11
+        font.family: root.fontHud
+        font.pixelSize: root.typeHud
         font.weight: Font.Bold
+        font.letterSpacing: root.trackBody
       }
 
-      Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 11; color: root.colAmberDim }
+      Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 11; Layout.alignment: Qt.AlignVCenter; color: root.colAmberDim }
 
-      Text {
-        textFormat: Text.PlainText
-        text: root.barPowerText
-        color: root.heroColor
-        font.family: root.fontMono
-        font.pixelSize: 11
-        font.weight: Font.Bold
+      RowLayout {
+        Layout.alignment: Qt.AlignVCenter
+        spacing: 4
+        MatisseCanvas {
+          Layout.preferredWidth: 42
+          Layout.preferredHeight: 16
+          Layout.alignment: Qt.AlignVCenter
+          label: root.barPowerKanji
+          textColor: root.heroColor
+          fontPx: 13
+          xScaleVal: 0.76
+          alignMode: "left"
+        }
+        Text {
+          Layout.alignment: Qt.AlignVCenter
+          textFormat: Text.PlainText
+          text: root.barPowerValue
+          color: root.heroColor
+          font.family: root.fontHud
+          font.pixelSize: root.typeHud
+          font.weight: Font.Bold
+          font.letterSpacing: root.trackBody
+        }
       }
     }
 
@@ -632,8 +673,8 @@ BarWidget {
             Layout.preferredHeight: 24
             label: "特務機関NERV  決議"
             textColor: root.colAmber
-            fontPx: 19
-            xScaleVal: 0.74
+            fontPx: root.typePrimary
+            xScaleVal: 0.76
             alignMode: "left"
           }
           Rectangle {
@@ -648,10 +689,10 @@ BarWidget {
               textFormat: Text.PlainText
               text: root.verdictReason
               color: root.verdictReasonColor
-              font.family: root.fontMono
-              font.pixelSize: 11
-              font.weight: Font.Bold
-              font.letterSpacing: 0.6
+              font.family: root.fontHud
+              font.pixelSize: root.typeHud
+              font.weight: Font.ExtraBold
+              font.letterSpacing: root.trackHeader
             }
           }
         }
@@ -677,9 +718,9 @@ BarWidget {
             color: !root.acOnline && root.hasBat ? root.colIreulRed : "#070300"
             border.color: !root.acOnline && root.hasBat ? root.colMagiBorder : root.colAmberDim; border.width: 1
             Text {
-              anchors.centerIn: parent; textFormat: Text.PlainText; text: "内部 INTERNAL"
+              anchors.centerIn: parent; textFormat: Text.PlainText; text: "INTERNAL"
               color: !root.acOnline && root.hasBat ? "#000000" : "#5C2D00"
-              font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Black
+              font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.ExtraBold; font.letterSpacing: root.trackHeader
             }
           }
           Rectangle {
@@ -687,9 +728,9 @@ BarWidget {
             color: root.acOnline ? root.colAmber : "#070300"
             border.color: root.acOnline ? "#FFD080" : root.colAmberDim; border.width: 1
             Text {
-              anchors.centerIn: parent; textFormat: Text.PlainText; text: "外部 EXTERNAL"
+              anchors.centerIn: parent; textFormat: Text.PlainText; text: "EXTERNAL"
               color: root.acOnline ? "#000000" : "#5C2D00"
-              font.family: root.fontSans; font.pixelSize: 11; font.weight: Font.Black
+              font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.ExtraBold; font.letterSpacing: root.trackHeader
             }
           }
         }
@@ -713,9 +754,9 @@ BarWidget {
             anchors.fill: parent; anchors.margins: 6; spacing: 4
             RowLayout {
               Layout.fillWidth: true
-              Text { textFormat: Text.PlainText; text: "2M HISTORY"; color: root.colAmber; font.family: root.fontSans; font.pixelSize: 10; font.weight: Font.Black; Layout.fillWidth: true }
-              Text { textFormat: Text.PlainText; text: "CPU " + Math.round(root.cpuPct) + "%"; color: root.cpuPct >= 80 ? root.colMagiBorder : root.colAmber; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
-              Text { textFormat: Text.PlainText; text: "MEM " + root.memPct.toFixed(0) + "%"; color: root.colMagiCyan; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
+              Text { textFormat: Text.PlainText; text: "2M HISTORY"; color: root.colAmber; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.ExtraBold; font.letterSpacing: root.trackHeader; Layout.fillWidth: true }
+              Text { textFormat: Text.PlainText; text: "CPU " + Math.round(root.cpuPct) + "%"; color: root.cpuPct >= 80 ? root.colMagiBorder : root.colAmber; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
+              Text { textFormat: Text.PlainText; text: "MEM " + root.memPct.toFixed(0) + "%"; color: root.colMagiCyan; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
             }
             MiniHistoryGraph {
               Layout.fillWidth: true; Layout.fillHeight: true
@@ -732,22 +773,22 @@ BarWidget {
           anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 10
           ColumnLayout {
             Layout.fillWidth: true; spacing: 2
-            Text { textFormat: Text.PlainText; text: "CPU " + Math.round(root.cpuPct) + "%"; color: root.colInk; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { textFormat: Text.PlainText; text: "CPU " + Math.round(root.cpuPct) + "%"; color: root.colInk; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
             MiniLedBar { Layout.fillWidth: true; Layout.preferredHeight: 8; valueRatio: root.cpuPct / 100.0; litColor: "#D46B00" }
           }
           ColumnLayout {
             Layout.fillWidth: true; spacing: 2
-            Text { textFormat: Text.PlainText; text: "MEM " + root.memPct.toFixed(0) + "%"; color: root.colInk; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { textFormat: Text.PlainText; text: "MEM " + root.memPct.toFixed(0) + "%"; color: root.colInk; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
             MiniLedBar { Layout.fillWidth: true; Layout.preferredHeight: 8; valueRatio: root.memPct / 100.0; litColor: "#D46B00" }
           }
           ColumnLayout {
             Layout.fillWidth: true; spacing: 2
-            Text { textFormat: Text.PlainText; text: "TEMP " + root.tempC + "°C"; color: root.colInk; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { textFormat: Text.PlainText; text: "TEMP " + root.tempC + "°C"; color: root.colInk; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
             MiniLedBar { Layout.fillWidth: true; Layout.preferredHeight: 8; valueRatio: Math.max(0, Math.min(1, (root.tempC - 20) / 80.0)); litColor: "#D46B00" }
           }
           ColumnLayout {
             Layout.fillWidth: true; spacing: 2
-            Text { textFormat: Text.PlainText; text: "DISK " + root.diskPct + "%"; color: root.colInk; font.family: root.fontMono; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { textFormat: Text.PlainText; text: "DISK " + root.diskPct + "%"; color: root.colInk; font.family: root.fontHud; font.pixelSize: root.typeHud; font.weight: Font.Bold; font.letterSpacing: root.trackBody }
             MiniLedBar { Layout.fillWidth: true; Layout.preferredHeight: 8; valueRatio: root.diskPct / 100.0; litColor: "#D46B00" }
           }
         }
@@ -758,10 +799,10 @@ BarWidget {
         textFormat: Text.PlainText
         text: root.footerLineText
         color: root.colAmberText
-        font.family: root.fontMono
-        font.pixelSize: 10
+        font.family: root.fontHud
+        font.pixelSize: root.typeArtifact
         font.weight: Font.Bold
-        font.letterSpacing: 0.4
+        font.letterSpacing: root.trackBody
         horizontalAlignment: Text.AlignHCenter
       }
     }

@@ -1,4 +1,4 @@
-# Design & Engineering Notes: EVA-NERV v5.5.0 (`IREUL`)
+# Design & Engineering Notes: EVA-NERV v5.6.0 (`IREUL`)
 
 This document describes the **v5.4 Pure CRT Sync-Tear & Hex-Dump Intrusion** architecture — removing organic veins entirely to focus purely on authentic 1995 mainframe hardware-sync loss, multi-row live memory dumps, and sporadic CRT glitch spasms anchored on a grim, desaturated military CRT palette.
 
@@ -24,15 +24,19 @@ Rather than decorative shapes, veins, or generic cyberpunk textures, v5.4 treats
 | Muted Brass | `#C4921E` | Warning / deliberation states |
 | Muted Phosphor Green | `#2EB04E` | Healthy link / online indicators only |
 
-## 3. Typography, Mirror Symmetry & Privacy Separation
+## 3. Unified 2-Voice / 5-Tier "Size = Meaning" Typography
 
-v5.5.0 locks the entire desktop HUD and top-bar popup onto **3 font roles** and **5 exact sizes** (zero ad-hoc `9px`/`13px` tweaks):
-- **Kanji headers (`Noto Serif CJK JP`):** `46px` (`提訴` / `決議`), `38px` (`MAGI`), `32px` verdict stamp.
-- **Display headers & big dock numbers (`Liberation Sans` / `JetBrainsMono`):** `20px` (`IREUL`, `CPU/MEM/TEMP/DISK` readouts, baseline-locked to labels).
-- **Primary telemetry (`JetBrainsMono`):** `12px` (`LINK_SYS`, `TAILSCALE_SYS`, `EX_MODE`, `PRIORITY`, `PATTERN`).
-- **Section headers & switches (`Liberation Sans` / `JetBrainsMono`):** `11px` (`FLEET_SYS`, `ERR_LOG`, `M·01 / B·02 / C·03`, bottom dock labels, top-bar pill kept compact for 8+ workspaces).
-- **Dense rows (`JetBrainsMono`):** `10px` (`FLEET_SYS` and `ERR_LOG` rows, identical `17px` row pitch).
-- **Mirror symmetry:** `260px` left/right corner columns, `172px` `FLEET_SYS` and `ERR_LOG` feeds, `200px` `M·01 / B·02 / C·03` switch row matching the `200px` stamp box, unified `·` separators on all three monolith subtitles, and unified burnt-amber LED meters in both the desktop dock and bar popup.
+v5.6.0 eliminates every same-row font clash and `1px`–`2px` size variation by locking the entire desktop HUD, top bar pill, and popup deck to **2 typographic voices** and **5 semantic size tiers**:
+
+| Tier | Size | Voice | Exclusive Semantic Meaning |
+| :--- | :--- | :--- | :--- |
+| **T0 · Monuments** | `46px` *(condensed)* | `Noto Serif CJK JP` (`0.74–0.76×`) / `Liberation Sans` (`0.66×`) | Permanent stage landmarks only (`提訴`, `決議`, `MAGI`, `BALTHASAR·2`, `CASPER·3`, `MELCHIOR·1`). |
+| **T1 · Verdict Seal** | `32px` *(condensed)* | `Noto Serif CJK JP` (`0.76×`) | Consensus stamp only (`可決` / `審議中` / `侵入`). |
+| **T2 · Primary KPIs** | `20px` | `JetBrainsMono Nerd Font` | System callsign (`IREUL`) and 4 headline dock KPIs (`CPU/MEM/TEMP/DISK`). |
+| **T3 · Operational HUD** | `11px` *(fixed)* | `JetBrainsMono Nerd Font` | **All** operational UI & telemetry (`800 / 0.8` for headers & switches, `700 / 0.3` for live rows, monolith subtitles, top bar pill, and popup controls). |
+| **T4 · Machine Artifacts** | `9px` | `JetBrainsMono Nerd Font` | Non-HUD machine noise & chart scales only (hex dumps, void fault callouts, Y-axis ticks, popup footer). |
+
+The top bar renders `活動限界` / `外部電源` / `内部電源` in true condensed Matisse serif (zero thin CJK fallback) while the bottom dock unifies on `HISTORY · 2M` aligned on a single continuous baseline across all 5 columns. Mirror symmetry holds across `260px` corner columns, `172px` `FLEET_SYS` / `ERR_LOG` panels, and the `200px` `M·01 / B·02 / C·03` switch row.
 
 Every corner indicator maps deterministically to live machine state: `IREUL`, `LINK_SYS`, `TAILSCALE_SYS` (adapts to `VPN_SYS` / `MESH_SYS : DIRECT`), `EX_MODE` (battery watts / AC), `PRIORITY` (`C → AAA` + 1-min load), optional `FLEET_SYS`, `PATTERN`, recessed `M·01 / B·02 / C·03` switches, clean-margin `ERR_LOG`, unified amber `CPU · M01 / MEM · B02 / TEMP · M01 / DISK · B02` LEDs, real 2-minute `波形記録 · 2M` history graph, and red `活動限界` battery limit in the top bar.
 
